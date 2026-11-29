@@ -33,4 +33,3 @@ The development of this project has a dedicated [Discord server](https://discord
 * AssetRipper is licensed under the [GNU General Public License v3.0](LICENSE.md).
 * AssetRipper is not sponsored by or affiliated with Unity Technologies or its affiliates.
 * "Unity" is a registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere.
-* The [Credits](https://assetripper.github.io/AssetRipper/articles/Credits.html) page contains a list of attributions.
