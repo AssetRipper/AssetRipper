@@ -149,7 +149,30 @@ public abstract partial class SerializedTypeBase
 
 		if (hasTypeTree)
 		{
-			OldType.Write(writer);
+			if (HasExtractedTypeTreeSupport(writer.Generation))
+			{
+				ExtractedTypeTreeHash.Write(writer);
+				if (IsTypeTreeExtracted)
+				{
+					writer.Write(0);
+				}
+				else
+				{
+					long sizePosition = writer.BaseStream.Position;
+					writer.Write(0);
+					long startPosition = writer.BaseStream.Position;
+					OldType.Write(writer);
+					long endPosition = writer.BaseStream.Position;
+					int typeTreeSize = checked((int)(endPosition - startPosition));
+					writer.BaseStream.Position = sizePosition;
+					writer.Write(typeTreeSize);
+					writer.BaseStream.Position = endPosition;
+				}
+			}
+			else
+			{
+				OldType.Write(writer);
+			}
 			if (HasTypeDependencies(writer.Generation))
 			{
 				WriteTypeDependencies(writer);
@@ -178,4 +201,8 @@ public abstract partial class SerializedTypeBase
 	/// 2019.3 and greater, ie format version 21+
 	/// </summary>
 	public static bool HasTypeDependencies(FormatVersion generation) => generation >= FormatVersion.StoresTypeDependencies;
+	/// <summary>
+	/// 6000.5.0a5 and greater, ie format version 23+
+	/// </summary>
+	public static bool HasExtractedTypeTreeSupport(FormatVersion generation) => generation >= FormatVersion.ExtractedTypeTreeSupport;
 }

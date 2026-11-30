@@ -120,6 +120,14 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 
 	internal void Write(SerializedWriter writer)
 	{
+		// Header
+		if (writer.Generation >= FormatVersion.ExtractedTypeTreeSupport)
+		{
+			writer.Write(TypeTreeHeaderMagic);
+			writer.Write((int)writer.Generation);
+		}
+
+		// Nodes and string buffer
 		if (TypeTreeNode.IsFormat5(writer.Generation))
 		{
 			writer.Write(Nodes.Count);
