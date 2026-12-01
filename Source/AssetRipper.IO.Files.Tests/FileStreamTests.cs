@@ -116,17 +116,18 @@ public class FileStreamTests
 	}
 
 	[Test]
-	public async Task BlockTableHonorsArrayAlignment()
+	[Arguments(BundleVersion.BF_2022_2, 32L)]
+	[Arguments(BundleVersion.BF_StorageBlockOffsets, 40L)]
+	public async Task BlockTableHonorsArrayAlignment(BundleVersion version, long expectedLength)
 	{
 		using MemoryStream stream = new();
 		using AlignedWriter writer = new(stream);
-		new BlocksInfo(new(), [new()]).Write(writer, BundleVersion.BF_StorageBlockOffsets);
-		// 16-byte hash + 4-byte count + one 10-byte block, padded to 32 bytes.
-		await Assert.That(stream.Position).IsEqualTo(32L);
+		new BlocksInfo(new(), [new()]).Write(writer, version);
+		await Assert.That(stream.Position).IsEqualTo(expectedLength);
 		writer.Write(42);
 		stream.Position = 0;
 		using AlignedReader reader = new(stream);
-		BlocksInfo.Read(reader, BundleVersion.BF_StorageBlockOffsets);
+		BlocksInfo.Read(reader, version);
 		await Assert.That(reader.ReadInt32()).IsEqualTo(42);
 	}
 
