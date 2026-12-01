@@ -1,6 +1,8 @@
 using AssetRipper.IO.Endian;
+using AssetRipper.IO.Files.ResourceFiles;
 using AssetRipper.IO.Files.SerializedFiles.IO;
 using AssetRipper.IO.Files.SerializedFiles.Parser;
+using AssetRipper.IO.Files.SerializedFiles.Parser.TypeTrees;
 using AssetRipper.IO.Files.Streams;
 using AssetRipper.IO.Files.Streams.Smart;
 using System.Diagnostics;
@@ -20,6 +22,7 @@ public sealed class SerializedFile : FileBase
 	private SerializedType[]? m_types;
 	private LocalSerializedObjectIdentifier[]? m_scriptTypes;
 	private SerializedTypeReference[]? m_refTypes;
+	private TypeTree[]? m_sharedSubtrees;
 
 	public FormatVersion Generation { get; private set; }
 	public UnityVersion Version { get; private set; }
@@ -61,9 +64,41 @@ public sealed class SerializedFile : FileBase
 	public ReadOnlySpan<ObjectInfo> Objects => m_objects;
 	public ReadOnlySpan<SerializedType> Types => m_types;
 	public ReadOnlySpan<LocalSerializedObjectIdentifier> ScriptTypes => m_scriptTypes;
-	public ReadOnlySpan<SerializedTypeReference> RefTypes => m_refTypes;
+	public IReadOnlyList<SerializedTypeReference> RefTypes => m_refTypes ?? [];
+	public ReadOnlySpan<TypeTree> SharedSubtrees => m_sharedSubtrees;
 	public bool HasTypeTree { get; private set; }
 	public Utf8String UserInformation { get; private set; } = Utf8String.Empty;
+
+	/// <summary>Loads available hash-named blobs from a .typetreedata archive, without inlining them on write.</summary>
+	public void ResolveExternalTypeTrees(IReadOnlyDictionary<string, ResourceFile> blobs)
+	{
+		if (!HasTypeTree || Generation < FormatVersion.ExtractedTypeTreeSupport)
+		{
+			return;
+		}
+		foreach (SerializedType type in Types)
+		{
+			Resolve(type.OldType);
+		}
+		foreach (SerializedTypeReference type in RefTypes)
+		{
+			Resolve(type.OldType);
+		}
+		foreach (TypeTree subtree in SharedSubtrees)
+		{
+			Resolve(subtree);
+		}
+
+		void Resolve(TypeTree tree)
+		{
+			if (tree.BlobVersion == 0 && blobs.TryGetValue(tree.ContentHash.ToString(), out ResourceFile? blob))
+			{
+				using SmartStream stream = blob.Stream.CreatePartial(0, blob.Stream.Length);
+				using SerializedReader reader = new(stream, EndianType, Generation);
+				tree.ReadExternalBlob(reader);
+			}
+		}
+	}
 
 	private static EndianType GetEndianType(SerializedFileHeader header, SerializedFileMetadata metadata)
 	{
@@ -113,6 +148,7 @@ public sealed class SerializedFile : FileBase
 		m_types = metadata.Types;
 		m_scriptTypes = metadata.ScriptTypes;
 		m_refTypes = metadata.RefTypes;
+		m_sharedSubtrees = metadata.SharedSubtrees;
 		HasTypeTree = metadata.EnableTypeTree;
 		UserInformation = metadata.UserInformation;
 	}
@@ -137,6 +173,7 @@ public sealed class SerializedFile : FileBase
 			Types = m_types ?? [],
 			ScriptTypes = m_scriptTypes ?? [],
 			RefTypes = m_refTypes ?? [],
+			SharedSubtrees = m_sharedSubtrees ?? [],
 			EnableTypeTree = HasTypeTree,
 			UserInformation = UserInformation,
 		};
@@ -209,7 +246,7 @@ public sealed class SerializedFile : FileBase
 
 	public static SerializedFile FromBuilder(SerializedFileBuilder builder)
 	{
-		return new()
+		SerializedFile file = new()
 		{
 			Generation = builder.Generation,
 			Version = builder.Version,
@@ -220,8 +257,11 @@ public sealed class SerializedFile : FileBase
 			m_types = builder.Types.ToArray(),
 			m_scriptTypes = builder.ScriptTypes.ToArray(),
 			m_refTypes = builder.RefTypes.ToArray(),
+			m_sharedSubtrees = builder.SharedSubtrees.ToArray(),
 			HasTypeTree = builder.HasTypeTree,
 			UserInformation = builder.UserInformation,
 		};
+		SerializedFileMetadata.LinkSharedSubtrees(file.m_types, file.m_refTypes, file.m_sharedSubtrees);
+		return file;
 	}
 }

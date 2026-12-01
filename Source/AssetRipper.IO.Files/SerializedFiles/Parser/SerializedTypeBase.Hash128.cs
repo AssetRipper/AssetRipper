@@ -1,4 +1,5 @@
 ﻿using AssetRipper.IO.Files.SerializedFiles.IO;
+using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 
 namespace AssetRipper.IO.Files.SerializedFiles.Parser;
@@ -47,6 +48,16 @@ public abstract partial class SerializedTypeBase
 		public override readonly int GetHashCode()
 		{
 			return HashCode.Combine(this[0], this[1], this[2], this[3]);
+		}
+
+		public override readonly string ToString()
+		{
+			Span<byte> bytes = stackalloc byte[16];
+			for (int i = 0; i < 4; i++)
+			{
+				BinaryPrimitives.WriteUInt32LittleEndian(bytes[(4 * i)..], this[i]);
+			}
+			return Convert.ToHexStringLower(bytes);
 		}
 
 		public static bool operator ==(Hash128 left, Hash128 right)

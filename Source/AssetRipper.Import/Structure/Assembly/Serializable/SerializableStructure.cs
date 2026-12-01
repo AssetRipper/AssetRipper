@@ -55,6 +55,11 @@ public sealed class SerializableStructure : UnityAssetBase, IDeepCloneable
 
 	public void Write(AssetWriter writer)
 	{
+		if (Type == ManagedReferenceTypes.Registry && this[ManagedReferenceTypes.VersionFieldName].AsInt32 == ManagedReferenceRegistryReader.FramedFormat)
+		{
+			ManagedReferenceRegistryReader.WriteFrame(writer, this[ManagedReferenceTypes.ReferenceIdsFieldName].AsAssetArray);
+			return;
+		}
 		for (int i = 0; i < Fields.Length; i++)
 		{
 			SerializableType.Field etalon = Type.Fields[i];

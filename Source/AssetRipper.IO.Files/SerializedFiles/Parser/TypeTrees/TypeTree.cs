@@ -4,9 +4,9 @@ using System.Text;
 
 namespace AssetRipper.IO.Files.SerializedFiles.Parser.TypeTrees;
 
-public sealed class TypeTree : IEquatable<TypeTree?>
+public sealed partial class TypeTree : IEquatable<TypeTree?>
 {
-	internal void Read(SerializedReader reader)
+	internal void Read(SerializedReader reader, long? blobEnd = null)
 	{
 		if (TypeTreeNode.IsFormat5(reader.Generation))
 		{
@@ -20,6 +20,10 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 			if (stringBufferSize < 0)
 			{
 				throw new InvalidDataException($"String buffer size cannot be negative: {stringBufferSize}");
+			}
+			if (blobEnd is long end && reader.BaseStream.Position + 32L * nodesCount + stringBufferSize > end)
+			{
+				throw new InvalidDataException("Type tree nodes and strings exceed the declared blob size.");
 			}
 
 			Nodes.Clear();
@@ -37,7 +41,7 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 			else
 			{
 				StringBuffer = new byte[stringBufferSize];
-				reader.Read(StringBuffer, 0, StringBuffer.Length);
+				reader.BaseStream.ReadExactly(StringBuffer);
 			}
 			SetNamesFromBuffer();
 		}
@@ -166,7 +170,7 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 
 	public void ToString(StringBuilder sb)
 	{
-		foreach (TypeTreeNode node in Nodes)
+		foreach (TypeTreeNode node in GetExpandedNodes())
 		{
 			node.ToString(sb);
 			sb.AppendLine();
@@ -194,6 +198,9 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 	public bool Equals(TypeTree? other)
 	{
 		return other is not null
+			&& ContentHash == other.ContentHash
+			&& BlobVersion == other.BlobVersion
+			&& SubtreeHashes.AsSpan().SequenceEqual(other.SubtreeHashes)
 			&& Nodes.SequenceEqual(other.Nodes)
 			&& StringBuffer.AsSpan().SequenceEqual(other.StringBuffer);
 	}
@@ -201,6 +208,12 @@ public sealed class TypeTree : IEquatable<TypeTree?>
 	public override int GetHashCode()
 	{
 		HashCode hash = new();
+		hash.Add(ContentHash);
+		hash.Add(BlobVersion);
+		foreach (SerializedTypeBase.Hash128 subtreeHash in SubtreeHashes)
+		{
+			hash.Add(subtreeHash);
+		}
 		foreach (TypeTreeNode node in Nodes)
 		{
 			hash.Add(node);

@@ -40,6 +40,7 @@ partial class GameBundle
 	{
 		ResourceProvider = initializer?.ResourceProvider;
 		List<FileBase> fileStack = LoadFilesAndDependencies(paths, fileSystem, initializer?.DependencyProvider);
+		ResolveExternalTypeTrees(fileStack);
 		UnityVersion defaultVersion = initializer is null ? default : initializer.DefaultVersion;
 
 		while (fileStack.Count > 0)
@@ -69,6 +70,28 @@ partial class GameBundle
 		FileBase file = list[index];
 		list.RemoveAt(index);
 		return file;
+	}
+
+	private static void ResolveExternalTypeTrees(List<FileBase> files)
+	{
+		Dictionary<string, ResourceFile> blobs = new(StringComparer.OrdinalIgnoreCase);
+		foreach (FileContainer archive in files.OfType<FileContainer>())
+		{
+			if (archive.Name.EndsWith(".typetreedata", StringComparison.OrdinalIgnoreCase))
+			{
+				foreach (ResourceFile blob in archive.ResourceFiles)
+				{
+					blobs.TryAdd(blob.Name, blob);
+				}
+			}
+		}
+		if (blobs.Count > 0)
+		{
+			foreach (SerializedFile file in files.OfType<SerializedFile>().Concat(files.OfType<FileContainer>().SelectMany(c => c.FetchSerializedFiles())))
+			{
+				file.ResolveExternalTypeTrees(blobs);
+			}
+		}
 	}
 
 	private static List<FileBase> LoadFilesAndDependencies(IEnumerable<string> paths, FileSystem fileSystem, IDependencyProvider? dependencyProvider)

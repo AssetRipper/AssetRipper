@@ -107,7 +107,7 @@ public sealed class FileStreamBundleFile : FileContainer
 		long metadataPosition = stream.Position;
 		using (EndianReader reader = new EndianReader(stream, EndianType.BigEndian))
 		{
-			BlocksInfo = BlocksInfo.Read(reader);
+			BlocksInfo = BlocksInfo.Read(reader, Header.Version);
 			if (Header.Flags.GetBlocksAndDirectoryInfoCombined())
 			{
 				DirectoryInfo = DirectoryInfo<FileStreamNode>.Read(reader);
@@ -222,7 +222,7 @@ public sealed class FileStreamBundleFile : FileContainer
 		long metadataPosition = stream.Position;
 		using (EndianWriter writer = new EndianWriter(stream, EndianType.BigEndian))
 		{
-			BlocksInfo.Write(writer);
+			BlocksInfo.Write(writer, Header.Version);
 			if (Header.Flags.GetBlocksAndDirectoryInfoCombined())
 			{
 				DirectoryInfo.Write(writer);

@@ -2,9 +2,23 @@
 
 https://docs.unity3d.com/Manual/script-Serialization.html
 
+## External type trees
+
+Serialized file format 23 and later can store a content hash instead of an inline tree.
+When importing those builds, include the matching `.typetreedata` archive among the input files.
+AssetRipper resolves its hash-named entries before reading objects. Without the archive, the file's metadata and raw object data remain readable.
+Writing a serialized file preserves the external references rather than embedding the resolved trees.
+
 ## `[SerializeReference]`
 
-The biggest indicator of `[SerializeReference]` in type trees is that the last node is `ReferencedObjectData data`.
+Before serialized file format 25, the last node of a type tree with `[SerializeReference]` fields is `ReferencedObjectData data`.
+Starting with format 25, a version 3 registry frame precedes the root field marked `HasSerializedRefs` (`0x10`).
+Its length-prefixed payload contains the type table, records (reference ID, type index, blob size), then the referenced objects' data.
+A type index of -1 denotes a null entry. The reference fields themselves still store only the ID.
+
+From format 26, a node marked `IsSharedSubtreeRef` (`0x20`) gets its children from a shared tree.
+Its reference value indexes the current blob's list of content hashes, not the file's subtree table directly.
+See UnityDataTools' [format overview](https://github.com/Unity-Technologies/UnityDataTools/blob/main/Documentation/unity-content-format.md#what-changed-in-unity-67).
 
 > Compiled with 6000.0.0b15
 

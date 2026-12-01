@@ -19,7 +19,7 @@ public abstract class SerializableEntry
 	public static SerializableEntry FromTypeTree(TypeTree typeTree)
 	{
 		int index = 0;
-		return FromTypeTreeNodes(typeTree.Nodes, ref index);
+		return FromTypeTreeNodes(typeTree.GetExpandedNodes(), ref index);
 	}
 	public static SerializableEntry FromTypeTreeNodes(List<TypeTreeNode> list, ref int index)
 	{

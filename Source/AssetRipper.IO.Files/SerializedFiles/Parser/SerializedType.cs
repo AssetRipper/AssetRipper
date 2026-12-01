@@ -22,7 +22,11 @@ public sealed class SerializedType : SerializedTypeBase, IEquatable<SerializedTy
 
 	private protected override void WriteTypeDependencies(SerializedWriter writer)
 	{
-		writer.WriteArray(TypeDependencies);
+		writer.Write(TypeDependencies.Length);
+		foreach (int dependency in TypeDependencies)
+		{
+			writer.Write(dependency);
+		}
 	}
 
 	public override bool Equals(object? obj)
