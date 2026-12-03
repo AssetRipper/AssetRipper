@@ -99,6 +99,7 @@ public static class WebApplicationLauncher
 		});
 
 		builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
+		builder.Configuration["AllowedHosts"] = "localhost;127.0.0.1";
 
 		builder.Services.AddTransient<ErrorHandlingMiddleware>(static (_) => new());
 		builder.Services.ConfigureHttpJsonOptions(options =>
@@ -125,10 +126,19 @@ public static class WebApplicationLauncher
 
 		WebApplication app = builder.Build();
 
-		// Configure the HTTP request pipeline.
+		// Reject requests from foreign origins or cross-site requests to prevent CSRF attacks
+		app.Use((context, next) =>
+		{
+			HttpRequest request = context.Request;
+			bool foreignOrigin = request.Headers.TryGetValue("Origin", out StringValues origin) && !string.Equals(origin.ToString(), $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase);
+			bool crossSite = request.Headers["Sec-Fetch-Site"].ToString() is "cross-site" or "same-site";
+			return foreignOrigin || crossSite ? Results.StatusCode(StatusCodes.Status403Forbidden).ExecuteAsync(context) : next(context);
+		});
+
 #if !DEBUG
 		app.UseMiddleware<ErrorHandlingMiddleware>();
 #endif
+
 		if (!headless)
 		{
 			app.Lifetime.ApplicationStarted.Register(() =>
