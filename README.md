@@ -12,7 +12,7 @@ AssetRipper is a powerful tool for analyzing Unity game files. For example, it e
 * Identify code that could not be inlined or trimmed from their build
 * Find broken asset references that would cause issues in their game
 
-AssetRipper supports Unity versions from `3.5.0` to `6000.4.X`. However, support quality may vary slightly for different Unity versions.
+AssetRipper supports global Unity versions from `3.5.0` to `6000.4.X`. However, support quality may vary slightly for different Unity versions.
 
 [Downloads](https://assetripper.com/download.html)
 
@@ -33,4 +33,3 @@ The development of this project has a dedicated [Discord server](https://discord
 * AssetRipper is licensed under the [GNU General Public License v3.0](LICENSE.md).
 * AssetRipper is not sponsored by or affiliated with Unity Technologies or its affiliates.
 * "Unity" is a registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere.
-* The [Credits](https://assetripper.github.io/AssetRipper/articles/Credits.html) page contains a list of attributions.

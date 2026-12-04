@@ -2,23 +2,12 @@
   <Folder Name="/Solution Items/">
     <File Path=".github/CONTRIBUTING.md" />
     <File Path=".gitignore" />
+    <File Path="BUILDING.md" />
     <File Path="LICENSE.md" />
     <File Path="README.md" />
     <File Path="Source/.editorconfig" />
     <File Path="Source/Directory.Build.props" />
     <File Path="Source/generate.bat" />
-  </Folder>
-  <Folder Name="/Solution Items/Docs/">
-    <File Path="docs/articles/CommonIssues.md" />
-    <File Path="docs/articles/Credits.md" />
-    <File Path="docs/articles/Downloads.md" />
-    <File Path="docs/articles/PremiumFeatures.md" />
-    <File Path="docs/articles/Requirements.md" />
-    <File Path="docs/articles/RoadMap.md" />
-    <File Path="docs/articles/RunningOnMac.md" />
-    <File Path="docs/articles/toc.yml" />
-    <File Path="docs/docfx.json" />
-    <File Path="docs/index.md" />
   </Folder>
   <Folder Name="/Solution Items/IssueTemplates/">
     <File Path=".github/ISSUE_TEMPLATE/bug_report.yaml" />
@@ -55,7 +44,7 @@
     <File Path=".github/dependabot.yml" />
     <File Path=".github/workflows/analysis.yml" />
     <File Path=".github/workflows/cla.yml" />
-    <File Path=".github/workflows/docfx_build.yml" />
+    <File Path=".github/workflows/github-pages.yml" />
     <File Path=".github/workflows/greetings.yml" />
     <File Path=".github/workflows/publish.yml" />
     <File Path=".github/workflows/test.yml" />
