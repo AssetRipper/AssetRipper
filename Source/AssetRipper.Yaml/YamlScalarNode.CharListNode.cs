@@ -23,7 +23,7 @@ public abstract partial class YamlScalarNode
 				char[] buffer = new char[list.Count * ReverseHexString.GetHexStringLength<ushort>()];
 				for (int i = 0; i < list.Count; i++)
 				{
-					ReverseHexString.WriteReverseHexString(b, buffer.AsSpan(i * ReverseHexString.GetHexStringLength<ushort>(), ReverseHexString.GetHexStringLength<ushort>()));
+					ReverseHexString.WriteReverseHexString((ushort)list[i], buffer.AsSpan(i * ReverseHexString.GetHexStringLength<ushort>(), ReverseHexString.GetHexStringLength<ushort>()));
 				}
 				return new string(buffer);
 			}
