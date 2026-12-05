@@ -20,14 +20,12 @@ public abstract partial class YamlScalarNode
 		{
 			get
 			{
-				StringWriter sb = new();
-				Span<char> buffer = stackalloc char[ReverseHexString.GetHexStringLength<ushort>()];
+				char[] buffer = new char[list.Count * ReverseHexString.GetHexStringLength<ushort>()];
 				for (int i = 0; i < list.Count; i++)
 				{
-					ReverseHexString.WriteReverseHexString((ushort)list[i], buffer);
-					sb.Write(buffer);
+					ReverseHexString.WriteReverseHexString(b, buffer.AsSpan(i * ReverseHexString.GetHexStringLength<ushort>(), ReverseHexString.GetHexStringLength<ushort>()));
 				}
-				return sb.ToString();
+				return new string(buffer);
 			}
 		}
 	}
