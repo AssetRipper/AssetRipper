@@ -22,17 +22,11 @@ public sealed class IncompleteMonoScriptInfoRemovalProcessor : IAssetProcessor
 
 	internal static void Process(IAssemblyManager manager)
 	{
-		bool streamCacheCleared = false;
 		foreach (AssemblyDefinition assembly in manager.GetAssemblies())
 		{
 			if (TryRemoveIncompleteGeneratedTypes(assembly))
 			{
-				if (!streamCacheCleared)
-				{
-					// Saved bytes come from the original stream until it is rebuilt from the module.
-					manager.ClearStreamCache();
-					streamCacheCleared = true;
-				}
+				manager.ClearStreamCache();
 				Logger.Info(LogCategory.Processing, $"Removed incomplete {GeneratedTypeName} from {assembly.Name}");
 			}
 		}
