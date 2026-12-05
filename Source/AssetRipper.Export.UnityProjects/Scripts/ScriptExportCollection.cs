@@ -80,16 +80,7 @@ public sealed class ScriptExportCollection : ScriptExportCollectionBase
 				Logger.Info(LogCategory.Export, $"Saving {assemblyName}");
 				fileSystem.Directory.Create(pluginsFolder);
 				string outputPath = fileSystem.Path.Join(pluginsFolder, SpecialFileNames.AddAssemblyFileExtension(assemblyName));
-				if (UnityMonoScriptInfoPatcher.TryRemoveIncompleteGeneratedType(assembly))
-				{
-					Logger.Info(LogCategory.Export, $"Removed incomplete Unity script info type from {assemblyName}");
-					using Stream stream = fileSystem.File.Create(outputPath);
-					assembly.ManifestModule!.Write(stream);
-				}
-				else
-				{
-					AssetExporter.AssemblyManager.SaveAssembly(assembly, outputPath, fileSystem);
-				}
+				AssetExporter.AssemblyManager.SaveAssembly(assembly, outputPath, fileSystem);
 				OnAssemblyExported(container, outputPath, fileSystem);
 			}
 		}

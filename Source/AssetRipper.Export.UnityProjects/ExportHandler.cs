@@ -77,6 +77,7 @@ public class ExportHandler
 		}
 		yield return new RemoveAssemblyKeyFileAttributeProcessor();
 		yield return new InternalsVisibileToPublicKeyRemover();
+		yield return new IncompleteMonoScriptInfoRemovalProcessor();
 
 		// Asset processors
 		yield return new SceneDefinitionProcessor();
