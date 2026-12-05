@@ -49,7 +49,7 @@ public sealed class MonoManager : BaseManager
 
 		AssemblyDefinition LoadSystemRuntimeAsMscorlib()
 		{
-			AssemblyDefinition assembly = AssemblyDefinition.FromBytes(Basic.Reference.Assemblies.Net100.ReferenceInfos.SystemRuntime.ImageBytes, createRuntimeContext: false);
+			AssemblyDefinition assembly = AssemblyDefinition.FromBytes(Basic.Reference.Assemblies.Net110.ReferenceInfos.SystemRuntime.ImageBytes, createRuntimeContext: false);
 			assembly.Name = "mscorlib";
 			assembly.ManifestModule!.Name = "mscorlib.dll";
 			assembly.Version = new Version(4, 0, 0, 0);

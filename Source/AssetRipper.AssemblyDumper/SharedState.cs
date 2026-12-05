@@ -135,7 +135,7 @@ internal sealed class SharedState : AssemblyBuilder
 	private void AddSystemReferenceModule(string name)
 	{
 		string fileName = $"{name}.dll";
-		byte[] imageData = Basic.Reference.Assemblies.Net100.ReferenceInfos.AllValues.First(t => t.FileName == fileName).ImageBytes;
+		byte[] imageData = Basic.Reference.Assemblies.Net110.ReferenceInfos.AllValues.First(t => t.FileName == fileName).ImageBytes;
 		AssemblyDefinition assembly = AssemblyDefinition.FromBytes(imageData, createRuntimeContext: false);
 		RuntimeContext.AddAssembly(assembly);
 		Importer.AddReferenceModule(assembly.ManifestModule!);
