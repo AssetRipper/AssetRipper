@@ -19,6 +19,7 @@ on:
 
 jobs:
   build:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.repository == 'AssetRipper/AssetRipper' }}
     runs-on: ubuntu-latest
 
     steps:

@@ -7,6 +7,7 @@ on:
 
 jobs:
   CLAssistant:
+    if: github.repository == 'AssetRipper/AssetRipper'
     runs-on: ubuntu-latest
     steps:
       - name: "CLA Assistant"
