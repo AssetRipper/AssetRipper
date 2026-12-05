@@ -92,7 +92,7 @@ public static class ManagedReferenceTypes
 	]);
 
 	/// <summary>
-	/// The field holding the <see cref="Registry"/>. It is always the last field of an asset's root type.
+	/// The field holding the <see cref="Registry"/>. In file format 25 and later its frame precedes the script fields.
 	/// </summary>
 	public static SerializableType.Field RegistryField { get; } = new(Registry, 0, RegistryFieldName, false);
 }

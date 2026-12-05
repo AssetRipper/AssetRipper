@@ -1,5 +1,6 @@
 ﻿using AssetRipper.IO.Endian;
 using AssetRipper.IO.Files.SerializedFiles.IO;
+using AssetRipper.IO.Files.SerializedFiles.Parser.TypeTrees;
 using AssetRipper.IO.Files.Streams.Smart;
 
 namespace AssetRipper.IO.Files.SerializedFiles.Parser;
@@ -112,6 +113,22 @@ public sealed class SerializedFileMetadata
 		{
 			RefTypes = reader.ReadSerializedTypeArray<SerializedTypeReference>(EnableTypeTree);
 		}
+		if (reader.Generation >= FormatVersion.SharedSubtreeSupport)
+		{
+			int count = reader.ReadInt32();
+			if (count < 0 || count > (reader.BaseStream.Length - reader.BaseStream.Position) / 20)
+			{
+				throw new InvalidDataException($"Invalid shared subtree count: {count}.");
+			}
+			SharedSubtrees = new TypeTree[count];
+			for (int i = 0; i < count; i++)
+			{
+				TypeTree subtree = new();
+				subtree.ReadBlob(reader);
+				SharedSubtrees[i] = subtree;
+			}
+			LinkSharedSubtrees(Types, RefTypes, SharedSubtrees);
+		}
 		if (HasUserInformation(reader.Generation))
 		{
 			UserInformation = reader.ReadStringZeroTerm();
@@ -167,6 +184,14 @@ public sealed class SerializedFileMetadata
 		{
 			writer.WriteSerializedTypeArray(RefTypes, EnableTypeTree);
 		}
+		if (writer.Generation >= FormatVersion.SharedSubtreeSupport)
+		{
+			writer.Write(SharedSubtrees.Length);
+			foreach (TypeTree subtree in SharedSubtrees)
+			{
+				subtree.WriteBlob(writer);
+			}
+		}
 		if (HasUserInformation(writer.Generation))
 		{
 			writer.WriteStringZeroTerm(UserInformation);
@@ -188,4 +213,18 @@ public sealed class SerializedFileMetadata
 	public FileIdentifier[] Externals { get; set; } = [];
 	public Utf8String UserInformation { get; set; } = Utf8String.Empty;
 	public SerializedTypeReference[] RefTypes { get; set; } = [];
+	public TypeTree[] SharedSubtrees { get; set; } = [];
+
+	internal static void LinkSharedSubtrees(SerializedType[] types, SerializedTypeReference[] refTypes, TypeTree[] subtrees)
+	{
+		if (subtrees.Length == 0)
+		{
+			return;
+		}
+		Dictionary<SerializedTypeBase.Hash128, TypeTree> lookup = subtrees.ToDictionary(tree => tree.ContentHash);
+		foreach (TypeTree tree in types.Select(type => type.OldType).Concat(refTypes.Select(type => type.OldType)).Concat(subtrees))
+		{
+			tree.SharedSubtrees = lookup;
+		}
+	}
 }

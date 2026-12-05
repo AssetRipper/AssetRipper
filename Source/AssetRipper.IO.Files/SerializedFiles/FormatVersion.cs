@@ -77,9 +77,25 @@ public enum FormatVersion
 	/// </summary>
 	StoresTypeDependencies = 21,
 	/// <summary>
-	/// 2020.1 to x
+	/// 2020.1 to 6000.4
 	/// </summary>
 	LargeFilesSupport = 22,
+	/// <summary>
+	/// Type trees can be stored externally and identified by their content hash.
+	/// </summary>
+	ExtractedTypeTreeSupport = 23,
+	/// <summary>
+	/// Type tree blobs have a version independent of the serialized file.
+	/// </summary>
+	IndependentTypeTreeVersion = 24,
+	/// <summary>
+	/// Managed references use a length-prefixed registry frame in the object data.
+	/// </summary>
+	ManagedReferenceRegistryFrame = 25,
+	/// <summary>
+	/// Type trees can reference a shared subtree table following the reference types.
+	/// </summary>
+	SharedSubtreeSupport = 26,
 }
 internal static class FormatVersionExtensions
 {

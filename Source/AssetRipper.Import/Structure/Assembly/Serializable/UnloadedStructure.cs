@@ -7,6 +7,7 @@ using AssetRipper.Assets.Traversal;
 using AssetRipper.Import.Logging;
 using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.IO.Endian;
+using AssetRipper.SerializationLogic;
 using AssetRipper.SourceGenerated.Classes.ClassID_114;
 
 namespace AssetRipper.Import.Structure.Assembly.Serializable;
@@ -48,11 +49,14 @@ public sealed class UnloadedStructure : UnityAssetBase, IDeepCloneable
 	/// </summary>
 	public ReadOnlyArraySegment<byte> StructureData { get; }
 
-	public UnloadedStructure(IMonoBehaviour monoBehaviour, IAssemblyManager assemblyManager, ReadOnlyArraySegment<byte> structureData)
+	internal bool HasLeadingManagedReferenceRegistry { get; }
+
+	public UnloadedStructure(IMonoBehaviour monoBehaviour, IAssemblyManager assemblyManager, ReadOnlyArraySegment<byte> structureData, bool hasLeadingManagedReferenceRegistry)
 	{
 		MonoBehaviour = monoBehaviour;
 		AssemblyManager = assemblyManager;
 		StructureData = structureData;
+		HasLeadingManagedReferenceRegistry = hasLeadingManagedReferenceRegistry;
 	}
 
 	private void ThrowIfNotStructure()
@@ -67,7 +71,12 @@ public sealed class UnloadedStructure : UnityAssetBase, IDeepCloneable
 	{
 		ThrowIfNotStructure();
 		string? failureReason = null;
-		SerializableStructure? structure = MonoBehaviour.ScriptP?.GetBehaviourType(AssemblyManager, out failureReason)?.CreateSerializableStructure();
+		SerializableType? type = MonoBehaviour.ScriptP?.GetBehaviourType(AssemblyManager, out failureReason);
+		if (HasLeadingManagedReferenceRegistry)
+		{
+			type = type?.WithLeadingManagedReferenceRegistry();
+		}
+		SerializableStructure? structure = type?.CreateSerializableStructure();
 		if (structure is not null)
 		{
 			EndianSpanReader reader = new EndianSpanReader(StructureData, MonoBehaviour.Collection.EndianType);

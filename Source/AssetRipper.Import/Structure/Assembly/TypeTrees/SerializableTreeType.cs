@@ -50,6 +50,10 @@ public sealed class SerializableTreeType : SerializableType
 			{
 				continue;
 			}
+			if (includeManagedReferenceRegistry && subNode.HasSerializedRefs)
+			{
+				fields.Add(ManagedReferenceTypes.RegistryField);
+			}
 			AddNode(subNode, fields);
 		}
 		serializableTreeType.Fields = fields;

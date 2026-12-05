@@ -3,7 +3,7 @@ using System.Text;
 
 namespace AssetRipper.IO.Files.SerializedFiles.Parser.TypeTrees;
 
-public sealed class TypeTreeNode : IEquatable<TypeTreeNode?>
+public sealed record class TypeTreeNode : IEquatable<TypeTreeNode?>
 {
 	/// <summary>
 	/// Approximately 5.0.0a1 and greater<br/>
@@ -164,9 +164,10 @@ public sealed class TypeTreeNode : IEquatable<TypeTreeNode?>
 	public TransferMetaFlags MetaFlag { get; set; }
 	public ulong RefTypeHash { get; set; }
 
-	public override bool Equals([NotNullWhen(true)] object? obj)
+	internal TypeTreeNode WithOffsets(int levelOffset, int indexOffset)
 	{
-		return Equals(obj as TypeTreeNode);
+		byte level = checked((byte)(Level + levelOffset));
+		return this with { Level = level, Index = Index + indexOffset };
 	}
 
 	public bool Equals([NotNullWhen(true)] TypeTreeNode? other)
@@ -196,15 +197,5 @@ public sealed class TypeTreeNode : IEquatable<TypeTreeNode?>
 		hash.Add(MetaFlag);
 		hash.Add(RefTypeHash);
 		return hash.ToHashCode();
-	}
-
-	public static bool operator ==(TypeTreeNode? left, TypeTreeNode? right)
-	{
-		return EqualityComparer<TypeTreeNode>.Default.Equals(left, right);
-	}
-
-	public static bool operator !=(TypeTreeNode? left, TypeTreeNode? right)
-	{
-		return !(left == right);
 	}
 }
