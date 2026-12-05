@@ -16,6 +16,17 @@ public abstract partial class YamlScalarNode
 			}
 		}
 
-		public override string Value => list.ToString() ?? "";
+		public override string Value
+		{
+			get
+			{
+				char[] buffer = new char[list.Count * ReverseHexString.GetHexStringLength<ushort>()];
+				for (int i = 0; i < list.Count; i++)
+				{
+					ReverseHexString.WriteReverseHexString((ushort)list[i], buffer.AsSpan(i * ReverseHexString.GetHexStringLength<ushort>(), ReverseHexString.GetHexStringLength<ushort>()));
+				}
+				return new string(buffer);
+			}
+		}
 	}
 }
