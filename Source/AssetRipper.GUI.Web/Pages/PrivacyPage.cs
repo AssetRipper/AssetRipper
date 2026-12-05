@@ -11,7 +11,7 @@ public sealed class PrivacyPage : DefaultPage
 		new H1(writer).Close(GetTitle());
 		using (new P(writer).End())
 		{
-			writer.Write("This app does not access the internet.");
+			writer.Write("This app does not access the internet, except for checking for updates and verifying the license.");
 		}
 	}
 }
