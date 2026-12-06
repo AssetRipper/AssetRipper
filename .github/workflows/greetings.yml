@@ -17,7 +17,18 @@ jobs:
     if: github.repository == 'AssetRipper/AssetRipper'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/first-interaction@v3
+      - name: Comment and close question issues
+        if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'question')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "Issues are not for asking questions. Please post your inquiry at https://github.com/AssetRipper/AssetRipper/discussions instead. If you have not already checked, https://assetripper.com/ has documentation which might be able to assist you."
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --reason "not planned"
+
+      - name: First Interaction
+        if: github.event_name != 'issues' || !contains(github.event.issue.labels.*.name, 'question')
+        uses: actions/first-interaction@v3
         with:
           issue_message: "Thank you for submitting your first issue here. Please be sure you have uploaded your AssetRipper log file. It is in the same folder as the exe file. :)"
           pr_message: "Thank you for making your first pull request! We greatly appreciate your enthusiam to contribute and will look at this as soon as we can."
