@@ -1,0 +1,27 @@
+.NET:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.cs"
+          - "**/*.csproj"
+          - "**/*.props"
+          - "**/*.targets"
+          - "**/*.sln"
+          - "**/*.slnx"
+          - "global.json"
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "**/*.mdx"
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/packages.lock.json"
+          - "Directory.Packages.props"
