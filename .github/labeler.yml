@@ -1,14 +1,3 @@
-.NET:
-  - changed-files:
-      - any-glob-to-any-file:
-          - "**/*.cs"
-          - "**/*.csproj"
-          - "**/*.props"
-          - "**/*.targets"
-          - "**/*.sln"
-          - "**/*.slnx"
-          - "global.json"
-
 documentation:
   - changed-files:
       - any-glob-to-any-file:
@@ -23,5 +12,38 @@ github_actions:
 dependencies:
   - changed-files:
       - any-glob-to-any-file:
-          - "**/packages.lock.json"
           - "Directory.Packages.props"
+
+audio:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Export.Modules.Audio*/**"
+
+export:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Export*/**"
+          - "Source/AssetRipper.Yaml*/**"
+
+gui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.GUI*/**"
+          - "Source/AssetRipper.Web*/**"
+
+import:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Assets*/**"
+          - "Source/AssetRipper.Import*/**"
+          - "Source/AssetRipper.IO*/**"
+
+mesh:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Export.Modules.Models/**"
+
+texture:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Export.Modules.Textures/**"
