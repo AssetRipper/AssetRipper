@@ -46,6 +46,7 @@
     <File Path=".github/workflows/cla.yml" />
     <File Path=".github/workflows/github-pages.yml" />
     <File Path=".github/workflows/greetings.yml" />
+    <File Path=".github/workflows/milestone-merged.yml" />
     <File Path=".github/workflows/publish.yml" />
     <File Path=".github/workflows/test.yml" />
   </Folder>

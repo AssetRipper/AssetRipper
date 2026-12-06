@@ -1,0 +1,65 @@
+name: Milestone merged pull requests
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  milestone:
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true && github.repository == 'AssetRipper/AssetRipper'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add pull request and linked issues to milestone
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_MILESTONE: ${{ github.event.pull_request.milestone.number }}
+        run: |
+          set -euo pipefail
+
+          # Use the pull request's own milestone if it has one, otherwise find the current one
+          MILESTONE="$PR_MILESTONE"
+          if [ -z "$MILESTONE" ]; then
+            MILESTONE=$(gh api "repos/$GITHUB_REPOSITORY/milestones?state=open&per_page=100" \
+              --jq 'map(select(.title != "Future")) | sort_by(.due_on // "9999", .number) | .[0].number // empty')
+
+            if [ -z "$MILESTONE" ]; then
+              echo "::notice::No eligible milestone found, skipping."
+              exit 0
+            fi
+
+            echo "Adding pull request #$PR to milestone $MILESTONE"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$PR" -F milestone="$MILESTONE"
+          fi
+
+          # Find issues linked to the pull request that don't have a milestone yet
+          ISSUES=$(gh api graphql \
+            -f owner="${GITHUB_REPOSITORY%/*}" \
+            -f name="${GITHUB_REPOSITORY#*/}" \
+            -F pr="$PR" \
+            -f query='
+              query($owner: String!, $name: String!, $pr: Int!) {
+                repository(owner: $owner, name: $name) {
+                  pullRequest(number: $pr) {
+                    closingIssuesReferences(first: 50) {
+                      nodes {
+                        number
+                        milestone { number }
+                        repository { nameWithOwner }
+                      }
+                    }
+                  }
+                }
+              }' \
+            --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[]
+                  | select(.milestone == null and .repository.nameWithOwner == env.GITHUB_REPOSITORY)
+                  | .number')
+
+          for ISSUE in $ISSUES; do
+            echo "Adding issue #$ISSUE to milestone $MILESTONE"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -F milestone="$MILESTONE"
+          done
