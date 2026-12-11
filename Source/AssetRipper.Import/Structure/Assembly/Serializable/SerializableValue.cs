@@ -723,7 +723,8 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 						writer.Write(AsDouble);
 						break;
 					case PrimitiveType.String:
-						writer.Write(AsString);
+						writer.Write((Utf8String)AsString);
+						writer.AlignStream();
 						break;
 					case PrimitiveType.Complex:
 						AsAsset.Write(writer);

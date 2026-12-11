@@ -78,7 +78,14 @@ public abstract partial class SerializedTypeBase
 
 		if (hasTypeTree)
 		{
-			OldType.Read(reader);
+			if (reader.Generation >= FormatVersion.ExtractedTypeTreeSupport)
+			{
+				OldType.ReadBlob(reader);
+			}
+			else
+			{
+				OldType.Read(reader);
+			}
 			if (reader.Generation < FormatVersion.HasTypeTreeHashes)
 			{
 				//OldTypeHash gets recalculated here in a complicated way on 2023.
@@ -121,7 +128,14 @@ public abstract partial class SerializedTypeBase
 
 		if (hasTypeTree)
 		{
-			OldType.Write(writer);
+			if (writer.Generation >= FormatVersion.ExtractedTypeTreeSupport)
+			{
+				OldType.WriteBlob(writer);
+			}
+			else
+			{
+				OldType.Write(writer);
+			}
 			if (HasTypeDependencies(writer.Generation))
 			{
 				WriteTypeDependencies(writer);

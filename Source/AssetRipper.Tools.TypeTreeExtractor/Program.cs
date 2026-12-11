@@ -85,7 +85,7 @@ internal static class Program
 
 			AppendTypeTree(sb, type);
 		}
-		foreach (SerializedTypeReference type in file.RefTypes.ToArray().OrderBy(t => t.TypeID))
+		foreach (SerializedTypeReference type in file.RefTypes.OrderBy(t => t.TypeID))
 		{
 			Console.WriteLine($"\tType ID: {type.TypeID,-10} Script Index: {type.ScriptTypeIndex,-5} Node Count: {type.OldType.Nodes.Count}");
 			Console.WriteLine($"\t\t{type.AsmName} {type.FullName}");

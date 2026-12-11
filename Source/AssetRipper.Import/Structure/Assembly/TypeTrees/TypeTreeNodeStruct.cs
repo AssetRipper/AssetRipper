@@ -30,6 +30,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 	public bool AlignBytes => MetaFlag.IsAlignBytes();
 	public bool TreatIntegerAsChar => MetaFlag.IsCharPropertyMask();
 	public bool FlowMappedInYaml => MetaFlag.IsTransferUsingFlowMappingStyle();
+	public bool HasSerializedRefs { get; }
 
 	private readonly TypeTreeNodeStruct[] subNodes;
 
@@ -220,6 +221,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 		Name = node.Name;
 		Version = node.Version;
 		MetaFlag = node.MetaFlag;
+		HasSerializedRefs = (node.TypeFlags & 0x10) != 0;
 		this.subNodes = subNodes;
 	}
 
@@ -229,6 +231,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 		Name = stringBuffer[node.Name];
 		Version = node.Version;
 		MetaFlag = (TransferMetaFlags)node.MetaFlag;
+		HasSerializedRefs = (node.TypeFlags & 0x10) != 0;
 		this.subNodes = subNodes;
 	}
 
@@ -236,14 +239,15 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 
 	public static bool TryMakeFromTypeTree(TypeTree tree, out TypeTreeNodeStruct rootNode)
 	{
-		if (tree.Nodes.Count == 0)
+		List<TypeTreeNode> nodes = tree.GetExpandedNodes();
+		if (nodes.Count == 0)
 		{
 			rootNode = default;
 			return false;
 		}
 		else
 		{
-			rootNode = FromNodeList(tree.Nodes, 0);
+			rootNode = FromNodeList(nodes, 0);
 			return true;
 		}
 	}
@@ -458,7 +462,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 
 	public bool Equals(TypeTreeNodeStruct other)
 	{
-		if (TypeName != other.TypeName || Name != other.Name || Version != other.Version || MetaFlag != other.MetaFlag)
+		if (TypeName != other.TypeName || Name != other.Name || Version != other.Version || MetaFlag != other.MetaFlag || HasSerializedRefs != other.HasSerializedRefs)
 		{
 			return false;
 		}
@@ -486,7 +490,7 @@ public readonly struct TypeTreeNodeStruct : IReadOnlyList<TypeTreeNodeStruct>, I
 
 	public override int GetHashCode()
 	{
-		return HashCode.Combine(TypeName, Name, Version, MetaFlag, SubNodes.Count);
+		return HashCode.Combine(TypeName, Name, Version, MetaFlag, HasSerializedRefs, SubNodes.Count);
 	}
 
 	public static bool operator ==(TypeTreeNodeStruct left, TypeTreeNodeStruct right)

@@ -57,7 +57,7 @@ public sealed record class SerializedFileHeader
 		// - Metadata Size
 		// - File Size
 		// - Generation
-		int metadataSize = reader.ReadInt32();
+		long metadataSize = reader.ReadInt32();
 		ulong headerDefinedFileSize = reader.ReadUInt32();
 
 		// Read generation first, the format changed hugely in gen 22 (unity 2020)
@@ -71,11 +71,21 @@ public sealed record class SerializedFileHeader
 
 		if (generation >= FormatVersion.LargeFilesSupport)
 		{
-			//22 Format:
-			//First known value is at 0x14, and is metadata size as a 32-bit integer.
-			//Then the file size as a 64-bit integer.
-			reader.BaseStream.Position = initialPosition + 0x14;
-			metadataSize = reader.ReadInt32();
+			if (reader.BaseStream.Length - initialPosition < 48)
+			{
+				reader.BaseStream.Position = initialPosition;
+				return false;
+			}
+			if (generation >= FormatVersion.ExtractedTypeTreeSupport)
+			{
+				reader.BaseStream.Position = initialPosition + 0x10;
+				metadataSize = reader.ReadInt64();
+			}
+			else
+			{
+				reader.BaseStream.Position = initialPosition + 0x14;
+				metadataSize = reader.ReadUInt32();
+			}
 			headerDefinedFileSize = reader.ReadUInt64();
 		}
 
@@ -105,17 +115,25 @@ public sealed record class SerializedFileHeader
 		//For gen 22+ this will be zero
 		DataOffset = reader.ReadUInt32();
 
-		if (HasEndianess(Version))
+		if (Version >= FormatVersion.ExtractedTypeTreeSupport)
+		{
+			MetadataSize = reader.ReadInt64();
+			FileSize = reader.ReadInt64();
+			DataOffset = reader.ReadInt64();
+			Endianess = reader.ReadBoolean();
+			reader.ReadBytes(7);
+		}
+		else if (HasEndianess(Version))
 		{
 			Endianess = reader.ReadBoolean();
 			reader.AlignStream();
-		}
-		if (HasLargeFilesSupport(Version))
-		{
-			MetadataSize = reader.ReadUInt32();
-			FileSize = reader.ReadInt64();
-			DataOffset = reader.ReadInt64();
-			reader.ReadInt64(); // unknown
+			if (HasLargeFilesSupport(Version))
+			{
+				MetadataSize = reader.ReadUInt32();
+				FileSize = reader.ReadInt64();
+				DataOffset = reader.ReadInt64();
+				reader.ReadInt64(); // unknown
+			}
 		}
 
 		if (MetadataSize <= 0)
@@ -163,19 +181,27 @@ public sealed record class SerializedFileHeader
 		}
 
 		//0x10
-		if (HasEndianess(Version))
+		if (Version >= FormatVersion.ExtractedTypeTreeSupport)
+		{
+			writer.Write(MetadataSize);
+			writer.Write(FileSize);
+			writer.Write(DataOffset);
+			writer.Write(Endianess);
+			writer.Write((byte)0);
+			writer.Write((ushort)0);
+			writer.Write(0);
+		}
+		else if (HasEndianess(Version))
 		{
 			writer.Write(Endianess);
 			writer.AlignStream();
-		}
-
-		//0x14
-		if (HasLargeFilesSupport(Version))
-		{
-			writer.Write((uint)MetadataSize);
-			writer.Write(FileSize);
-			writer.Write(DataOffset);
-			writer.Write(0L);
+			if (HasLargeFilesSupport(Version))
+			{
+				writer.Write((uint)MetadataSize);
+				writer.Write(FileSize);
+				writer.Write(DataOffset);
+				writer.Write(0L);
+			}
 		}
 	}
 }

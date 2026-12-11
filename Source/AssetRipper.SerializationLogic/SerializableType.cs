@@ -48,6 +48,31 @@ public abstract class SerializableType
 	public PrimitiveType Type { get; }
 	public string Name { get; }
 	public IReadOnlyList<Field> Fields { get; protected set; } = [];
+
+	/// <summary>Adapts an assembly-derived script layout to files which store the registry before the script fields.</summary>
+	public SerializableType WithLeadingManagedReferenceRegistry()
+	{
+		if (Fields.Count < 2 || Fields[^1].Type != ManagedReferenceTypes.Registry)
+		{
+			return this;
+		}
+		return new LeadingRegistryType(this);
+	}
+
+	private sealed class LeadingRegistryType : SerializableType
+	{
+		public LeadingRegistryType(SerializableType source) : base(source.Namespace, source.Type, source.Name)
+		{
+			Fields = [source.Fields[^1], .. source.Fields.SkipLast(1)];
+			MaxDepth = source.MaxDepth;
+			Version = source.Version;
+			FlowMappedInYaml = source.FlowMappedInYaml;
+		}
+
+		public override int Version { get; }
+		public override bool FlowMappedInYaml { get; }
+	}
+
 	public virtual int Version => 1;
 	public virtual bool FlowMappedInYaml => false;
 	/// <summary>

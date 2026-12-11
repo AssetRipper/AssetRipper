@@ -18,4 +18,8 @@ public enum BundleVersion
 	/// This seems to be exactly the same as <see cref="BF_LargeFilesSupport"/>.
 	/// </summary>
 	BF_2022_2 = 8,
+	/// <summary>
+	/// Each UnityFS storage block records its offset from the start of the data section.
+	/// </summary>
+	BF_StorageBlockOffsets = 9,
 }
