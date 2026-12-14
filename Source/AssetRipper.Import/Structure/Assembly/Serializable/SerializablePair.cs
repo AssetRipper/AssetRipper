@@ -46,7 +46,7 @@ public sealed class SerializablePair
 			// Needs to also handle GUID and Hash128, but those are not used in PlayerSettings, so it doesn't matter right now.
 			if (FirstField.Type.Type == PrimitiveType.String)
 			{
-				KeyValuePair<string, SerializableValue> pair = new(First.AsString, Second);
+				KeyValuePair<string, SerializableValue> pair = new(First.AsString.String, Second);
 				if (walker.EnterDictionaryPair(pair))
 				{
 					walker.VisitPrimitive(pair.Key);

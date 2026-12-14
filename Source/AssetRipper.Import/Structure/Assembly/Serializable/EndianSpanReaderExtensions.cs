@@ -65,13 +65,13 @@ internal static class EndianSpanReaderExtensions
 		return result;
 	}
 
-	public static string[] ReadStringArray(this ref EndianSpanReader reader, UnityVersion version)
+	public static Utf8String[] ReadStringArray(this ref EndianSpanReader reader, UnityVersion version)
 	{
 		int count = reader.ReadInt32();
 		int index = 0;
 		ThrowIfNegativeCount(count);
 		ThrowIfNotEnoughSpaceForArray(ref reader, count, sizeof(int));
-		string[] array = count == 0 ? [] : new string[count];
+		Utf8String[] array = count == 0 ? [] : new Utf8String[count];
 		while (index < count)
 		{
 			try
@@ -91,13 +91,13 @@ internal static class EndianSpanReaderExtensions
 		return array;
 	}
 
-	public static string[][] ReadStringArrayArray(this ref EndianSpanReader reader, UnityVersion version)
+	public static Utf8String[][] ReadStringArrayArray(this ref EndianSpanReader reader, UnityVersion version)
 	{
 		int count = reader.ReadInt32();
 		int index = 0;
 		ThrowIfNegativeCount(count);
 		ThrowIfNotEnoughSpaceForArray(ref reader, count, sizeof(int));
-		string[][] array = count == 0 ? [] : new string[count][];
+		Utf8String[][] array = count == 0 ? [] : new Utf8String[count][];
 		while (index < count)
 		{
 			try

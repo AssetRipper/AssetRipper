@@ -114,13 +114,13 @@ internal static class ManagedReferenceRegistryReader
 		for (int i = 0; i < entries.Length; i++)
 		{
 			SerializableStructure type = ((SerializableStructure)entries[i])[ManagedReferenceTypes.TypeFieldName].AsStructure;
-			string name = type[ManagedReferenceTypes.ClassFieldName].AsString;
+			string name = type[ManagedReferenceTypes.ClassFieldName].AsString.String;
 			if (name.Length == 0)
 			{
 				typeIndices[i] = -1;
 				continue;
 			}
-			(string, string, string) key = (name, type[ManagedReferenceTypes.NamespaceFieldName].AsString, type[ManagedReferenceTypes.AssemblyFieldName].AsString);
+			(string, string, string) key = (name, type[ManagedReferenceTypes.NamespaceFieldName].AsString.String, type[ManagedReferenceTypes.AssemblyFieldName].AsString.String);
 			if (!types.TryGetValue(key, out int index))
 			{
 				index = typeTable.Count;
@@ -219,15 +219,15 @@ internal static class ManagedReferenceRegistryReader
 
 	private static IUnityAssetBase ReadReferencedObjectData(ref EndianSpanReader reader, UnityVersion version, TransferInstructionFlags flags, int depth, ITypeResolver resolver, SerializableStructure managedType, long referenceId)
 	{
-		string className = managedType[ManagedReferenceTypes.ClassFieldName].AsString;
-		string assemblyName = managedType[ManagedReferenceTypes.AssemblyFieldName].AsString;
+		string className = managedType[ManagedReferenceTypes.ClassFieldName].AsString.String;
+		string assemblyName = managedType[ManagedReferenceTypes.AssemblyFieldName].AsString.String;
 		if (referenceId is UnknownReferenceId or NullReferenceId || className.Length == 0 || assemblyName.Length == 0)
 		{
 			//Null and unknown references have no content.
 			return new SerializableStructure(ManagedReferenceTypes.ReferencedObjectData, depth, version);
 		}
 
-		string namespaceName = managedType[ManagedReferenceTypes.NamespaceFieldName].AsString;
+		string namespaceName = managedType[ManagedReferenceTypes.NamespaceFieldName].AsString.String;
 		ScriptIdentifier scriptID = new(SpecialFileNames.RemoveAssemblyFileExtension(assemblyName), namespaceName, className);
 		if (!resolver.TryGetSerializableType(scriptID, version, out SerializableType? serializableType, out string? failureReason))
 		{
@@ -241,8 +241,8 @@ internal static class ManagedReferenceRegistryReader
 
 	private static bool IsTerminus(SerializableStructure managedType)
 	{
-		return managedType[ManagedReferenceTypes.ClassFieldName].AsString == TerminusClassName
-			&& managedType[ManagedReferenceTypes.NamespaceFieldName].AsString == TerminusNamespace
-			&& managedType[ManagedReferenceTypes.AssemblyFieldName].AsString == TerminusAssemblyName;
+		return managedType[ManagedReferenceTypes.ClassFieldName].AsString.String == TerminusClassName
+			&& managedType[ManagedReferenceTypes.NamespaceFieldName].AsString.String == TerminusNamespace
+			&& managedType[ManagedReferenceTypes.AssemblyFieldName].AsString.String == TerminusAssemblyName;
 	}
 }

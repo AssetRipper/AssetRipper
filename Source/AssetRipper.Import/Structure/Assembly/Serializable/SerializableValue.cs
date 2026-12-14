@@ -104,9 +104,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 	}
 
 	[DebuggerBrowsable(DebuggerBrowsableState.Never)]
-	public string AsString
+	public Utf8String AsString
 	{
-		readonly get => CValue as string ?? "";
+		readonly get => CValue as Utf8String ?? Utf8String.Empty;
 		set => SetReference(value);
 	}
 
@@ -215,9 +215,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 	}
 
 	[DebuggerBrowsable(DebuggerBrowsableState.Never)]
-	public string[] AsStringArray
+	public Utf8String[] AsStringArray
 	{
-		readonly get => CValue as string[] ?? [];
+		readonly get => CValue as Utf8String[] ?? [];
 		set => SetReference(value);
 	}
 
@@ -320,9 +320,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 	}
 
 	[DebuggerBrowsable(DebuggerBrowsableState.Never)]
-	public string[][] AsStringArrayArray
+	public Utf8String[][] AsStringArrayArray
 	{
-		readonly get => CValue as string[][] ?? [];
+		readonly get => CValue as Utf8String[][] ?? [];
 		set => SetReference(value);
 	}
 
@@ -417,11 +417,11 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 		}
 		else if (typeof(T) == typeof(string))
 		{
-			result.AsString = (string)(object)value;
+			result.AsString = (Utf8String)(string)(object)value;
 		}
 		else if (typeof(T) == typeof(Utf8String))
 		{
-			result.AsString = ((Utf8String)(object)value).String;
+			result.AsString = (Utf8String)(object)value;
 		}
 		else
 		{
@@ -474,7 +474,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 						AsDouble = reader.ReadDouble();
 						break;
 					case PrimitiveType.String:
-						AsString = reader.ReadUtf8StringAligned().String;
+						AsString = reader.ReadUtf8StringAligned();
 						break;
 					case PrimitiveType.Complex:
 						AsAsset = CreateAndReadComplexStructure(ref reader, version, flags, depth, etalon, resolver);
@@ -723,7 +723,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 						writer.Write(AsDouble);
 						break;
 					case PrimitiveType.String:
-						writer.Write((Utf8String)AsString);
+						writer.Write(AsString);
 						writer.AlignStream();
 						break;
 					case PrimitiveType.Complex:
@@ -993,7 +993,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 				else if (etalon.Type.Type is PrimitiveType.String)
 				{
 					PValue = default;
-					CValue = source.CValue as string ?? "";
+					CValue = source.CValue as Utf8String ?? Utf8String.Empty;
 				}
 				else if (etalon.Type.Type is PrimitiveType.MapPair or PrimitiveType.Pair)
 				{
@@ -1090,7 +1090,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 						break;
 					case PrimitiveType.String:
 						{
-							ReadOnlySpan<string> span = source.CValue as string[];
+							ReadOnlySpan<Utf8String> span = source.CValue as Utf8String[];
 							CValue = span.ToArray();
 						}
 						break;
@@ -1153,7 +1153,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 		{
 			0 => etalon.Type.Type switch
 			{
-				PrimitiveType.String => "",
+				PrimitiveType.String => Utf8String.Empty,
 				PrimitiveType.Complex => etalon.Type.CreateInstance(depth + 1, version),
 				_ => default!,
 			},
@@ -1190,7 +1190,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 				PrimitiveType.ULong => Array.Empty<ulong[]>(),
 				PrimitiveType.Single => Array.Empty<float[]>(),
 				PrimitiveType.Double => Array.Empty<double[]>(),
-				PrimitiveType.String => Array.Empty<string[]>(),
+				PrimitiveType.String => Array.Empty<Utf8String[]>(),
 				PrimitiveType.Complex => Array.Empty<IUnityAssetBase[]>(),
 				_ => throw new NotSupportedException(etalon.Type.Type.ToString()),
 			},
@@ -1234,6 +1234,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 				break;
 			case string:
 				CValue = "";
+				break;
+			case Utf8String:
+				CValue = Utf8String.Empty;
 				break;
 			case IUnityAssetBase asset:
 				asset.Reset();
@@ -1283,6 +1286,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 			case string[]:
 				CValue = Array.Empty<string>();
 				break;
+			case Utf8String[]:
+				CValue = Array.Empty<Utf8String>();
+				break;
 			case IUnityAssetBase[]:
 				CValue = Array.Empty<IUnityAssetBase>();
 				break;
@@ -1331,6 +1337,9 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 			case string[][]:
 				CValue = Array.Empty<string[]>();
 				break;
+			case Utf8String[][]:
+				CValue = Array.Empty<Utf8String[]>();
+				break;
 			case IUnityAssetBase[][]:
 				CValue = Array.Empty<IUnityAssetBase[]>();
 				break;
@@ -1353,7 +1362,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 		{
 			if (typeof(TKey) == typeof(string))
 			{
-				return new KeyValuePair<TKey, SerializableValue>((TKey)(object)pair.First.AsString, pair.Second);
+				return new KeyValuePair<TKey, SerializableValue>((TKey)(object)pair.First.AsString.String, pair.Second);
 			}
 			else if (typeof(TKey) == typeof(SerializableValue))
 			{

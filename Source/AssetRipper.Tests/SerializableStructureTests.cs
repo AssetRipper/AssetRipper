@@ -12,6 +12,38 @@ namespace AssetRipper.Tests;
 internal class SerializableStructureTests
 {
 	[Test]
+	public async Task StringValuesUseUtf8StringStorage()
+	{
+		SerializableStructure structure = new StringStorageType().CreateSerializableStructure();
+		byte[] data = Convert.FromHexString("0100000061000000010000000400000061626364");
+		EndianSpanReader reader = new(data, EndianType.LittleEndian);
+		structure.Read(ref reader, new UnityVersion(6000), default, ITypeResolver.Null);
+		await Assert.That(structure["text"].CValue).IsTypeOf<Utf8String>();
+		await Assert.That(structure["text"].AsString.String).IsEqualTo("a");
+		await Assert.That(structure["texts"].CValue).IsTypeOf<Utf8String[]>();
+		await Assert.That(structure["texts"].AsStringArray[0].String).IsEqualTo("abcd");
+
+		using MemoryStream stream = new();
+		using AssetWriter writer = new(stream, AssetCreator.CreateCollection(new UnityVersion(6000)));
+		structure.Write(writer);
+		await Assert.That(stream.ToArray().SequenceEqual(data)).IsTrue();
+	}
+
+	[Test]
+	public async Task NestedStringArraysUseUtf8StringStorage()
+	{
+		SerializableType stringType = new StringType();
+		SerializableType type = new StringArrayArrayStorageType(stringType);
+		SerializableStructure structure = type.CreateSerializableStructure();
+		byte[] data = Convert.FromHexString("0100000001000000010000007A000000");
+		EndianSpanReader reader = new(data, EndianType.LittleEndian);
+		structure.Read(ref reader, new UnityVersion(6000), default, ITypeResolver.Null);
+
+		await Assert.That(structure["texts"].CValue).IsTypeOf<Utf8String[][]>();
+		await Assert.That(structure["texts"].AsStringArrayArray[0][0].String).IsEqualTo("z");
+	}
+
+	[Test]
 	public async Task RegistryFramePrecedesTheMarkedFieldAndPreservesNullRecords()
 	{
 		TypeTree tree = new();
@@ -87,6 +119,32 @@ internal class SerializableStructureTests
 		public SphericalHarmonicsType() : base("UnityEngine.Rendering", PrimitiveType.Complex, "SphericalHarmonicsL2")
 		{
 			// Even though its fields are serialized, they don't show up in our algorithm as they are private and have no SerializeField attribute.
+			MaxDepth = 0;
+		}
+	}
+
+	private sealed class StringStorageType : SerializableType
+	{
+		public StringStorageType() : base("Example", PrimitiveType.Complex, "StringStorage")
+		{
+			SerializableType stringType = new StringType();
+			Fields = [new(stringType, 0, "text", false), new(stringType, 1, "texts", false)];
+			MaxDepth = 1;
+		}
+	}
+	private sealed class StringArrayArrayStorageType : SerializableType
+	{
+		public StringArrayArrayStorageType(SerializableType stringType) : base("Example", PrimitiveType.Complex, "StringArrayArrayStorage")
+		{
+			Fields = [new(stringType, 2, "texts", false)];
+			MaxDepth = 1;
+		}
+	}
+
+	private sealed class StringType : SerializableType
+	{
+		public StringType() : base(null, PrimitiveType.String, "string")
+		{
 			MaxDepth = 0;
 		}
 	}
