@@ -18,7 +18,7 @@ namespace AssetRipper.Export.UnityProjects.Textures;
 public class TextureExportCollection : AssetsExportCollection<ITexture2D>
 {
 	public TextureExportCollection(TextureAssetExporter assetExporter, SpriteInformationObject spriteInformationObject, bool exportSprites)
-		: base(assetExporter, spriteInformationObject.Texture)
+		: base(IsEmptyFontAtlas(spriteInformationObject) ? EmptyFontAtlasExporter : assetExporter, spriteInformationObject.Texture)
 	{
 		m_exportSprites = exportSprites;
 
@@ -35,17 +35,13 @@ public class TextureExportCollection : AssetsExportCollection<ITexture2D>
 
 	protected override IUnityObjectBase CreateImporter(IExportContainer container)
 	{
-		ITexture2D texture = Asset;
-		if (m_convert)
+		if (AssetExporter is TextureAssetExporter)
 		{
-			ITextureImporter importer = ImporterFactory.GenerateTextureImporter(container, texture);
+			ITextureImporter importer = ImporterFactory.GenerateTextureImporter(container, Asset);
 			AddSprites(container, importer, ((SpriteInformationObject?)Asset.MainAsset)!.Sprites);
 			return importer;
 		}
-		else
-		{
-			return ImporterFactory.GenerateIHVImporter(container, texture);
-		}
+		return base.CreateImporter(container);
 	}
 
 	protected override bool ExportInner(IExportContainer container, string filePath, string dirPath, FileSystem fileSystem)
@@ -55,11 +51,30 @@ public class TextureExportCollection : AssetsExportCollection<ITexture2D>
 
 	protected override string GetExportExtension(IUnityObjectBase asset)
 	{
-		if (m_convert)
-		{
-			return asset.GetTextureExtension(AssetExporter.PreferOriginalTextureExtension, AssetExporter.ImageExportFormat);
-		}
-		return base.GetExportExtension(asset);
+		return AssetExporter is TextureAssetExporter exporter
+			? asset.GetTextureExtension(exporter.PreferOriginalTextureExtension, exporter.ImageExportFormat)
+			: AssetExtension;
+	}
+
+	private static bool IsEmptyFontAtlas(SpriteInformationObject spriteInformationObject)
+	{
+		ITexture2D texture = spriteInformationObject.Texture;
+		// Unity can populate a native 0x0 font atlas later. It cannot be stored as a PNG.
+		return spriteInformationObject.Sprites.Count == 0
+			&& texture is
+			{
+				Width_C28: 0,
+				Height_C28: 0,
+				MipCount_C28: 1,
+				ImageCount_C28: 1,
+				Format_C28E: TextureFormat.Alpha8 or TextureFormat.RGBA32,
+				ImageData_C28.Length: 0,
+				PlatformBlob_C28.Length: 0,
+				StreamData_C28: null or { Path.Data.Length: 0, Size: 0 },
+			}
+			&& texture.CompleteImageSize == 0
+			&& (texture.StreamData_C28?.GetOffset() ?? 0) == 0
+			&& (texture.Name.String == "Font Texture" || texture.Name.String.EndsWith(" SDF Atlas", StringComparison.Ordinal));
 	}
 
 	protected override long GenerateExportID(IUnityObjectBase asset)
@@ -198,13 +213,12 @@ public class TextureExportCollection : AssetsExportCollection<ITexture2D>
 		}
 	}
 
-	private new TextureAssetExporter AssetExporter => (TextureAssetExporter)base.AssetExporter;
+	private static readonly DefaultYamlExporter EmptyFontAtlasExporter = new();
 
 	/// <summary>
 	/// If exportSprites is false, we do not generate sprite sheet into texture importer,
 	/// yet we still need the sprites to properly set other texture importer settings.
 	/// </summary>
 	private readonly bool m_exportSprites;
-	private readonly bool m_convert = true;
 	private uint m_nextExportID = 0;
 }
