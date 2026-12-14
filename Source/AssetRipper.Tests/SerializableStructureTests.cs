@@ -1,4 +1,5 @@
-﻿using AssetRipper.Import.Structure.Assembly.Serializable;
+﻿using AsmResolver.DotNet;
+using AssetRipper.Import.Structure.Assembly.Serializable;
 using AssetRipper.Assets.IO.Writing;
 using AssetRipper.Import.Structure.Assembly.TypeTrees;
 using AssetRipper.IO.Endian;
@@ -11,6 +12,42 @@ namespace AssetRipper.Tests;
 
 internal class SerializableStructureTests
 {
+	private class MonoBehaviourWithSerializeReferenceObject : UnityEngine.MonoBehaviour
+	{
+		[UnityEngine.SerializeReference]
+		public UnityEngine.GameObject? gameObject = null;
+
+		public int after = 0;
+	}
+
+	[Test]
+	public async Task SerializeReferenceUnityObjectReadsAsPointer()
+	{
+		UnityVersion version = new(6000, 0, 67);
+		ModuleDefinition module = ModuleDefinition.FromFile(typeof(MonoBehaviourWithSerializeReferenceObject).Assembly.Location);
+		TypeDefinition type = module.GetAllTypes().Single(type => type.FullName == typeof(MonoBehaviourWithSerializeReferenceObject).FullName);
+		FieldSerializer serializer = new(version, module.RuntimeContext);
+		if (!serializer.TryCreateSerializableType(type, out SerializableType? serializableType, out string? failureReason))
+		{
+			throw new InvalidOperationException(failureReason);
+		}
+
+		SerializableStructure structure = serializableType.CreateSerializableStructure();
+		byte[] data = Convert.FromHexString("01000000020000000000000003000000");
+		EndianSpanReader reader = new(data, EndianType.LittleEndian);
+		structure.Read(ref reader, version, default, ITypeResolver.Null);
+		int position = reader.Position;
+		await Assert.That(structure["gameObject"].AsPPtr.FileID).IsEqualTo(1);
+		await Assert.That(structure["gameObject"].AsPPtr.PathID).IsEqualTo(2);
+		await Assert.That(structure["after"].AsInt32).IsEqualTo(3);
+		await Assert.That(position).IsEqualTo(data.Length);
+
+		using MemoryStream stream = new();
+		using AssetWriter writer = new(stream, AssetCreator.CreateCollection(version));
+		structure.Write(writer);
+		await Assert.That(stream.ToArray().SequenceEqual(data)).IsTrue();
+	}
+
 	[Test]
 	public async Task StringValuesUseUtf8StringStorage()
 	{

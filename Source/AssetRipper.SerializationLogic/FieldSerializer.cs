@@ -203,7 +203,7 @@ public readonly partial struct FieldSerializer
 			(FieldDefinition fieldDefinition, TypeSignature fieldType) = pair;
 			if (WillUnitySerialize(fieldDefinition, fieldType))
 			{
-				if (fieldDefinition.HasSerializeReferenceAttribute())
+				if (fieldDefinition.HasSerializeReferenceAttribute() && !IsUnityObjectReference(fieldType))
 				{
 					//The object itself is stored in the managed reference registry, so the field only holds its identifier.
 					SerializableType managedReferenceType = HasStableReferenceIds
@@ -275,6 +275,25 @@ public readonly partial struct FieldSerializer
 		return true;
 	}
 
+	private bool IsUnityObjectReference(TypeSignature fieldType)
+	{
+		if (fieldType is CustomModifierTypeSignature customModifierType)
+		{
+			fieldType = customModifierType.BaseType;
+		}
+
+		if (fieldType is SzArrayTypeSignature || AsmUtils.IsGenericList(fieldType, runtimeContext))
+		{
+			fieldType = AsmUtils.ElementTypeOfCollection(fieldType, runtimeContext);
+			if (fieldType is CustomModifierTypeSignature customModifierElementType)
+			{
+				fieldType = customModifierElementType.BaseType;
+			}
+		}
+
+		return EngineTypePredicates.IsUnityEngineObject(fieldType, runtimeContext);
+	}
+
 	/// <summary>
 	/// Add the fields of a base type, excluding its managed reference registry.
 	/// </summary>
@@ -339,6 +358,9 @@ public readonly partial struct FieldSerializer
 	{
 		switch (typeSignature)
 		{
+			case CustomModifierTypeSignature customModifierType:
+				return TryCreateSerializableField(typeStack, name, customModifierType.BaseType, arrayDepth, typeCache, out result, out failureReason);
+
 			case TypeDefOrRefSignature typeDefOrRefSignature:
 				TypeDefinition typeDefinition = typeDefOrRefSignature.Type.Resolve(runtimeContext);
 				SerializableType fieldType;
