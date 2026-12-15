@@ -2,7 +2,8 @@ using AssetRipper.Conversions.FastPng;
 using AssetRipper.TextureDecoder.Exr;
 using AssetRipper.TextureDecoder.Rgb;
 using AssetRipper.TextureDecoder.Rgb.Formats;
-using StbImageWriteSharp;
+using StbImageNext;
+using StbImageNext.Encoders;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -13,7 +14,6 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 	where TColor : unmanaged, IColor<TChannel>
 {
 	private static bool UseFastBmp => true;
-	private static readonly ImageWriter imageWriter = new();
 
 	public override int PixelSize => Unsafe.SizeOf<TColor>();
 	public Span<TColor> Pixels => MemoryMarshal.Cast<byte, TColor>(Bits);
@@ -146,10 +146,7 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 		else
 		{
 			GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components);
-			lock (imageWriter)
-			{
-				imageWriter.WriteBmp(data, Width, Height * Depth, components, stream);
-			}
+			BmpEncoder.EncodeToStream(stream, data, Width, Height * Depth, components);
 		}
 	}
 
@@ -160,20 +157,14 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 
 	public override void SaveAsHdr(Stream stream)
 	{
-		GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components);
-		lock (imageWriter)
-		{
-			imageWriter.WriteHdr(data, Width, Height * Depth, components, stream);
-		}
+		GetDataAndComponentsForSaving(out float[] data, out ColorComponents components);
+		HdrEncoder.EncodeToStream(stream, data, Width, Height * Depth, components);
 	}
 
 	public override void SaveAsJpeg(Stream stream)
 	{
 		GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components);
-		lock (imageWriter)
-		{
-			imageWriter.WriteJpg(data, Width, Height * Depth, components, stream, default);
-		}
+		JpgEncoder.EncodeToStream(stream, data, Width, Height * Depth, components);
 	}
 
 	public override void SaveAsPng(Stream stream)
@@ -182,10 +173,7 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 		{
 			// https://github.com/richgel999/fpng/issues/31
 			GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components);
-			lock (imageWriter)
-			{
-				imageWriter.WritePng(data, Width, Height * Depth, components, stream);
-			}
+			PngEncoder.EncodeToStream(stream, data, Width, Height * Depth, components);
 		}
 		else
 		{
@@ -211,10 +199,7 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 	public override void SaveAsTga(Stream stream)
 	{
 		GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components);
-		lock (imageWriter)
-		{
-			imageWriter.WriteTga(data, Width, Height * Depth, components, stream);
-		}
+		TgaEncoder.EncodeToStream(stream, data, Width, Height * Depth, components);
 	}
 
 	private void GetDataAndComponentsForSaving(out byte[] data, out ColorComponents components)
@@ -238,6 +223,22 @@ public sealed class DirectBitmap<TColor, TChannel> : DirectBitmap
 		{
 			RgbConverter.Convert<TColor, TChannel, ColorRGB<byte>, byte>(Bits, Width, Height * Depth, out data);
 			components = ColorComponents.RedGreenBlue;
+		}
+	}
+
+	private void GetDataAndComponentsForSaving(out float[] data, out ColorComponents components)
+	{
+		if (TColor.HasAlphaChannel)
+		{
+			components = ColorComponents.RedGreenBlueAlpha;
+			data = new float[Width * Height * Depth * 4];
+			RgbConverter.Convert<TColor, TChannel, ColorRGBA<float>, float>(Bits, Width, Height * Depth, MemoryMarshal.AsBytes(data.AsSpan()));
+		}
+		else
+		{
+			components = ColorComponents.RedGreenBlue;
+			data = new float[Width * Height * Depth * 3];
+			RgbConverter.Convert<TColor, TChannel, ColorRGB<float>, float>(Bits, Width, Height * Depth, MemoryMarshal.AsBytes(data.AsSpan()));
 		}
 	}
 }
