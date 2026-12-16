@@ -96,6 +96,18 @@ public enum FormatVersion
 	/// Type trees can reference a shared subtree table following the reference types.
 	/// </summary>
 	SharedSubtreeSupport = 26,
+	/// <summary>
+	/// Data component owners are stored after the user information.
+	/// </summary>
+	DataComponentOwners = 27,
+	/// <summary>
+	/// Data component prefab fields are stored after the owner table.
+	/// </summary>
+	DataComponentPrefabFields = 28,
+	/// <summary>
+	/// Data component hide flags are stored in the object payload instead of the prefab fields table.
+	/// </summary>
+	DataComponentHideFlagsInPayload = 29,
 }
 internal static class FormatVersionExtensions
 {

@@ -72,6 +72,8 @@ internal class SerializedFileTests
 			await Assert.That(read.Types.ToArray().SequenceEqual(original.Types.ToArray())).IsTrue();
 			await Assert.That(read.RefTypes.SequenceEqual(original.RefTypes)).IsTrue();
 			await Assert.That(read.SharedSubtrees.ToArray().SequenceEqual(original.SharedSubtrees.ToArray())).IsTrue();
+			await Assert.That(read.DataComponentOwners.ToArray().SequenceEqual(original.DataComponentOwners.ToArray())).IsTrue();
+			await Assert.That(read.DataComponentPrefabFields.ToArray().SequenceEqual(original.DataComponentPrefabFields.ToArray())).IsTrue();
 			await Assert.That(read.UserInformation).IsEqualTo(original.UserInformation);
 		}
 	}
@@ -111,6 +113,8 @@ internal class SerializedFileTests
 	[Arguments(FormatVersion.IndependentTypeTreeVersion, 32u)]
 	[Arguments(FormatVersion.ManagedReferenceRegistryFrame, 32u)]
 	[Arguments(FormatVersion.SharedSubtreeSupport, 33u)]
+	[Arguments(FormatVersion.DataComponentOwners, 34u)]
+	[Arguments(FormatVersion.DataComponentHideFlagsInPayload, 35u)]
 	public async Task InlineAndExtractedTreesPreserveTheFollowingMetadata(FormatVersion generation, uint blobVersion)
 	{
 		SerializedFileBuilder builder = new() { Generation = generation, HasTypeTree = true, UserInformation = "tail" };
@@ -124,6 +128,66 @@ internal class SerializedFileTests
 		builder.RefTypes.Add(external);
 		builder.Objects.Add(new(type) { ObjectData = [42] });
 		await AssertReadingAndWritingAreConsistent(builder.Build());
+	}
+
+	[Test]
+	[Arguments(FormatVersion.DataComponentOwners, "")]
+	[Arguments(FormatVersion.DataComponentPrefabFields, "010000000807060504030201D4C3B2A10200000011100F0E0D0C0B0A191817161514131221201F1E1D1C1B1A")]
+	[Arguments(FormatVersion.DataComponentHideFlagsInPayload, "0100000008070605040302010200000011100F0E0D0C0B0A191817161514131221201F1E1D1C1B1A")]
+	public async Task DataComponentTablesMatchOnDiskLayout(FormatVersion generation, string prefabTable)
+	{
+		byte[] metadata = Convert.FromHexString(
+			"373030302E302E30623200" + // Unity version
+			"1300000000" + // Platform and type tree flag
+			"000000000000000000000000000000000000000000000000" + // Six empty tables
+			"78000100000000000807060504030201FFFFFFFFFFFFFFFF" + prefabTable);
+		using SmartStream stream = CreateSerializedFile(generation, metadata, metadata.Length);
+
+		SerializedFile read = SerializedFileScheme.Default.Read(stream, "", "");
+		await Assert.That(read.UserInformation.ToString()).IsEqualTo("x");
+		await Assert.That(read.DataComponentOwners.ToArray().SequenceEqual([new(0x0102030405060708, -1)])).IsTrue();
+		if (generation >= FormatVersion.DataComponentPrefabFields)
+		{
+			uint hideFlags = generation == FormatVersion.DataComponentPrefabFields ? 0xA1B2C3D4 : 0;
+			await Assert.That(read.DataComponentPrefabFields.ToArray().SequenceEqual(
+				[new(0x0102030405060708, 2, 0x0A0B0C0D0E0F1011, 0x1213141516171819, 0x1A1B1C1D1E1F2021, hideFlags)])).IsTrue();
+		}
+		else
+		{
+			await Assert.That(read.DataComponentPrefabFields.Length).IsEqualTo(0);
+		}
+
+		using SmartStream rewritten = SmartStream.CreateMemory();
+		read.Write(rewritten);
+		await Assert.That(rewritten.ToArray().SequenceEqual(stream.ToArray())).IsTrue();
+	}
+
+	[Test]
+	public async Task DataComponentCountCannotUseBytesOutsideMetadata()
+	{
+		byte[] metadata = Convert.FromHexString(
+			"373030302E302E306232001300000000000000000000000000000000000000000000000000000000" +
+			"78000100000000000807060504030201FFFFFFFFFFFFFFFF");
+		using SmartStream stream = CreateSerializedFile(FormatVersion.DataComponentOwners, metadata, metadata.Length - 1);
+		await Assert.That(() => SerializedFileScheme.Default.Read(stream, "", "")).Throws<InvalidDataException>();
+	}
+
+	private static SmartStream CreateSerializedFile(FormatVersion generation, byte[] metadata, int metadataSize)
+	{
+		const int headerSize = 48;
+		int dataOffset = (headerSize + metadata.Length + 15) & ~15;
+		SmartStream stream = SmartStream.CreateMemory();
+		new SerializedFileHeader
+		{
+			Version = generation,
+			MetadataSize = metadataSize,
+			FileSize = dataOffset,
+			DataOffset = dataOffset,
+		}.Write(stream);
+		stream.Write(metadata);
+		stream.Write(new byte[dataOffset - headerSize - metadata.Length]);
+		stream.Position = 0;
+		return stream;
 	}
 
 	[Test]

@@ -89,7 +89,9 @@ public sealed partial class TypeTree
 
 	private void CheckBlobVersion(FormatVersion generation)
 	{
-		bool supported = generation == FormatVersion.ExtractedTypeTreeSupport ? BlobVersion == 23 : BlobVersion is 32 or SharedSubtreeBlobVersion;
+		bool supported = generation == FormatVersion.ExtractedTypeTreeSupport
+			? BlobVersion == 23
+			: BlobVersion is 32 or SharedSubtreeBlobVersion or 34 or 35;
 		if (!supported)
 		{
 			throw new NotSupportedException($"Unsupported type tree blob version {BlobVersion} for file format {(int)generation}.");
