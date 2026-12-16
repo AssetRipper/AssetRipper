@@ -1,6 +1,6 @@
 using AsmResolver.DotNet.Cloning;
 
-namespace AssetRipper.SerializationLogic.Tests;
+namespace AssetRipper.SerializationLogic.Tests.Helpers;
 
 internal static class SerializableClassGenerator
 {

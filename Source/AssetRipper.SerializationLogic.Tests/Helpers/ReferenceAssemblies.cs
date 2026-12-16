@@ -1,7 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using System.Reflection;
 
-namespace AssetRipper.SerializationLogic.Tests;
+namespace AssetRipper.SerializationLogic.Tests.Helpers;
 
 public static class ReferenceAssemblies
 {

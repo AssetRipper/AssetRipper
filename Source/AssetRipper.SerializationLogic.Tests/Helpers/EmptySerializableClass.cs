@@ -1,4 +1,4 @@
-namespace AssetRipper.SerializationLogic.Tests;
+namespace AssetRipper.SerializationLogic.Tests.Helpers;
 
 /// <summary>
 /// This is used to clone and generate new serializable types for testing purposes.

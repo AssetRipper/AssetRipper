@@ -1,6 +1,6 @@
 using AssetRipper.Primitives;
 
-namespace AssetRipper.SerializationLogic.Tests;
+namespace AssetRipper.SerializationLogic.Tests.Helpers;
 
 public static class SerializableTypes
 {
