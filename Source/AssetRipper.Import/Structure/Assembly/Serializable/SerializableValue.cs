@@ -1171,7 +1171,7 @@ public record struct SerializableValue([property: DebuggerBrowsable(DebuggerBrow
 				PrimitiveType.ULong => Array.Empty<ulong>(),
 				PrimitiveType.Single => Array.Empty<float>(),
 				PrimitiveType.Double => Array.Empty<double>(),
-				PrimitiveType.String => Array.Empty<string>(),
+				PrimitiveType.String => Array.Empty<Utf8String>(),
 				PrimitiveType.Complex => Array.Empty<IUnityAssetBase>(),
 				PrimitiveType.Pair or PrimitiveType.MapPair => Array.Empty<SerializablePair>(),
 				_ => throw new NotSupportedException(etalon.Type.Type.ToString()),
