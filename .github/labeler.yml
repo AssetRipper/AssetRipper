@@ -38,6 +38,11 @@ import:
           - "Source/AssetRipper.Import*/**"
           - "Source/AssetRipper.IO*/**"
 
+processing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "Source/AssetRipper.Processing*/**"
+
 mesh:
   - changed-files:
       - any-glob-to-any-file:
