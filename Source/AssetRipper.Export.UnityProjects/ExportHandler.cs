@@ -14,6 +14,7 @@ using AssetRipper.Processing.Editor;
 using AssetRipper.Processing.Prefabs;
 using AssetRipper.Processing.Scenes;
 using AssetRipper.Processing.ScriptableObject;
+using AssetRipper.Processing.Spine;
 using AssetRipper.Processing.Textures;
 
 namespace AssetRipper.Export.UnityProjects;
@@ -91,6 +92,7 @@ public class ExportHandler
 		yield return new PrefabProcessor();
 		yield return new SpriteProcessor();
 		yield return new ScriptableObjectProcessor();
+		yield return new SpineAssetGroupingProcessor();
 	}
 
 	public void Export(GameData gameData, string outputPath, FileSystem fileSystem)
