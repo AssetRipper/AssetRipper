@@ -34,7 +34,10 @@ public static class Pass002_RenameSubnodes
 		{ "StateMachine" , "AnimatorStateMachine" },
 		{ "Transition" , "AnimatorStateTransition" },
 	};
-	private static readonly Dictionary<string, string> PPtrNameReplacement = new();
+	private static readonly Dictionary<string, string> PPtrNameReplacement = new()
+	{
+		{ "PPtr_LightProbesLegacy_" , "PPtr_LightProbes" },
+	};
 	private static readonly Dictionary<string, string> TypeNameReplacement = new()
 	{
 		{ "AlbedoSwatchInfo" , "AlbedoSwitchInfo" },
@@ -84,7 +87,6 @@ public static class Pass002_RenameSubnodes
 
 	private static void InitializePPtrNameReplacementDictionary()
 	{
-		PPtrNameReplacement.Clear();
 		foreach (string className in SharedState.Instance.ClassInformation.Values.SelectMany(list => list.Values).WhereNotNull().Select(@class => @class.Name).Distinct())
 		{
 			string replacementClass = ClassNameReplacement.GetValueOrDefault(className, className);
@@ -391,6 +393,10 @@ public static class Pass002_RenameSubnodes
 		}
 		else if (PPtrNameReplacement.TryGetValue(node.TypeName, out string? replacementPPtrName))
 		{
+			if (node.TypeName == "PPtr_LightProbesLegacy_")
+			{
+				node.OriginalTypeName = "PPtr<LightProbes>";
+			}
 			node.TypeName = replacementPPtrName;
 			node.TryRenameSubNode("m_FileID", "m_FileID_");
 			node.TryRenameSubNode("m_PathID", "m_PathID_");

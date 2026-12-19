@@ -17,11 +17,35 @@ internal static class Pass001_MergeMovedGroups
 		// Fix old NavMesh before merging
 		{
 			// This prevents a conflict with the new NavMesh class.
-			// Between versions 5.0 and 5.3, they both existed, but the old one had no data.
+			// Between versions 5.0.0b5 and 5.3, they both existed, but the old one had no data.
 			// We're removing that section to prevent any issues.
 			// In the AssetFactory, we'll return null for 194 on version 5.0 and higher.
 
 			VersionedList<UniversalClass> versionedList = SharedState.Instance.ClassInformation[194];
+
+			versionedList.Pop();
+			versionedList.Pop();
+
+			if (versionedList.Count != 2)
+			{
+				throw new InvalidOperationException($"Expected 2 versions of the old NavMesh class, but found {versionedList.Count}.");
+			}
+			if (versionedList[^1].Key != new UnityVersion(5))
+			{
+				throw new InvalidOperationException($"Expected the last version to be 5.0.0a0");
+			}
+			if (versionedList[^1].Value is not null)
+			{
+				throw new InvalidOperationException($"Expected the last value to be null");
+			}
+		}
+
+		{
+			// This prevents a conflict with the new LightProbes class.
+			// Between versions 5.0.0a0 and 5.0.0f0, they both existed, but the old one was obsolete.
+			// We're removing that section to prevent any issues.
+
+			VersionedList<UniversalClass> versionedList = SharedState.Instance.ClassInformation[197];
 
 			versionedList.Pop();
 			versionedList.Pop();
