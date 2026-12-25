@@ -1,6 +1,7 @@
 using AsmResolver.DotNet;
 using AssetRipper.Assets.Bundles;
 using AssetRipper.Assets.Collections;
+using AssetRipper.Assets.Generics;
 using AssetRipper.Export.Configuration;
 using AssetRipper.Export.PrimaryContent;
 using AssetRipper.Export.UnityProjects;
@@ -10,11 +11,16 @@ using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.IO.Files;
 using AssetRipper.Primitives;
 using AssetRipper.Processing;
+using AssetRipper.Processing.Configuration;
+using AssetRipper.Processing.Scenes;
 using AssetRipper.Processing.ScriptableObject;
 using AssetRipper.SourceGenerated;
 using AssetRipper.SourceGenerated.Classes.ClassID_114;
 using AssetRipper.SourceGenerated.Classes.ClassID_115;
+using AssetRipper.SourceGenerated.Classes.ClassID_147;
+using AssetRipper.SourceGenerated.Classes.ClassID_49;
 using AssetRipper.SourceGenerated.Extensions;
+using AssetRipper.SourceGenerated.Subclasses.PPtr_Object;
 
 namespace AssetRipper.Export.Tests;
 
@@ -190,6 +196,29 @@ internal class ExportTests
 		await Assert.That(fileSystem.File.Exists($"/output/Assets/{unknown.ClassName}/{unknown.Name}.unknown")).IsEqualTo(exportUnreadableAssets);
 		await Assert.That(fileSystem.File.Exists($"/output/Assets/{unreadable.ClassName}/{unreadable.Name}.json")).IsFalse();
 		await Assert.That(fileSystem.File.Exists($"/output/Assets/{unknown.ClassName}/{unknown.Name}.json")).IsFalse();
+	}
+
+	[Test]
+	public async Task ResourcesTextAssetWithPeriodInNameKeepsTextAssetExtension()
+	{
+		ProcessedAssetCollection collection = AssetCreator.CreateCollection(UnityVersion.V_2022);
+
+		ITextAsset textAsset = collection.CreateTextAsset();
+		textAsset.Name = "Sample.creature";
+		textAsset.Script_C49 = "Text content";
+
+		IResourceManager resourceManager = collection.CreateResourceManager();
+		AccessPairBase<Utf8String, IPPtr_Object> pair = resourceManager.Container.AddNew();
+		pair.Key = "usctext/sample.creature";
+		pair.Value.SetAsset(collection, textAsset);
+
+		GameData gameData = CreateGameData(collection);
+		new OriginalPathProcessor(BundledAssetsExportMode.GroupByBundleName).Process(gameData);
+		VirtualFileSystem fileSystem = new();
+		new ExportHandler(new()).Export(gameData, "output", fileSystem);
+
+		await Assert.That(fileSystem.File.Exists("/output/ExportedProject/Assets/Resources/usctext/Sample.creature.txt")).IsTrue();
+		await Assert.That(fileSystem.File.Exists("/output/ExportedProject/Assets/Resources/usctext/Sample.creature.creature")).IsFalse();
 	}
 
 	private static VirtualFileSystem Export(ProcessedAssetCollection collection, string outputPath = "output", IAssemblyManager? assemblyManager = null, VirtualFileSystem? fileSystem = null)
