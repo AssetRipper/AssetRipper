@@ -9,7 +9,11 @@ public static class GlbWriter
 		// Setting MergeBuffers to false doesn't actually do anything because SharpGLTF changes it back to true.
 		try
 		{
-			sceneBuilder.ToGltf2().WriteGLB(stream);
+			SceneBuilderSchema2Settings builderSettings = SceneBuilderSchema2Settings.Default with
+			{
+				AllowArmatureDuplicatedNames = true,
+			};
+			sceneBuilder.ToGltf2(builderSettings).WriteGLB(stream);
 			errorMessage = null;
 			return true;
 		}
