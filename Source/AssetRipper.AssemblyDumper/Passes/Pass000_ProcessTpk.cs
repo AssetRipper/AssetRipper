@@ -51,6 +51,7 @@ internal static class Pass000_ProcessTpk
 	private static TpkTypeTreeBlob ReadAndProcessTpkFile(string tpkPath)
 	{
 		TpkTypeTreeBlob blob = ReadTpkFile(tpkPath);
+		RemoveUnity500BetaVersions(blob);
 		Dictionary<UnityVersion, UnityVersion> versionRedirectDictionary = MakeVersionRedirectDictionary(blob.Versions);
 		for (int i = blob.ClassInformation.Count - 1; i >= 0; i--)
 		{
@@ -108,6 +109,58 @@ internal static class Pass000_ProcessTpk
 	private static byte[] WriteTpkFile(TpkTypeTreeBlob blob)
 	{
 		return TpkFile.FromBlob(blob, TpkCompressionType.Brotli).WriteToMemory();
+	}
+
+	private static void RemoveUnity500BetaVersions(TpkTypeTreeBlob blob)
+	{
+		// Unity 5.0.0 beta versions have a bunch of weird changes, so AssetRipper doesn't support that narrow version range.
+		blob.Versions.RemoveAll(IsUnity500AlphaOrBeta);
+		Debug.Assert(!blob.Versions.Any(IsUnity500AlphaOrBeta), "Unity 5.0.0 beta versions were not removed from the TPK file.");
+		UnityVersion firstUnity500 = blob.Versions.FirstOrDefault(IsUnity500);
+		NormalizeUnity500Versions(blob.CommonString.VersionInformation, firstUnity500);
+		foreach (TpkClassInformation classInfo in blob.ClassInformation)
+		{
+			NormalizeUnity500Versions(classInfo.Classes, firstUnity500);
+		}
+
+		static bool IsUnity500(UnityVersion version) => version.Equals(5, 0, 0);
+
+		static bool IsUnity500AlphaOrBeta(UnityVersion version) => IsUnity500(version) && version.Type is UnityVersionType.Alpha or UnityVersionType.Beta;
+
+		static void NormalizeUnity500Versions<T>(List<KeyValuePair<UnityVersion, T>> list, UnityVersion firstUnity500)
+		{
+			int i = 0;
+			bool removedPrerelease = false;
+			while (i < list.Count)
+			{
+				KeyValuePair<UnityVersion, T> pair = list[i];
+				if (IsUnity500AlphaOrBeta(pair.Key))
+				{
+					if (i + 1 < list.Count && IsUnity500(list[i + 1].Key))
+					{
+						list.RemoveAt(i);
+						removedPrerelease = true;
+					}
+					else
+					{
+						list[i] = new(firstUnity500, pair.Value);
+						removedPrerelease = false;
+						i++;
+					}
+				}
+				else
+				{
+					// Use the replacement value for the removed prerelease range.
+					if (removedPrerelease)
+					{
+						list[i] = new(firstUnity500, pair.Value);
+						removedPrerelease = false;
+					}
+					i++;
+				}
+			}
+			Debug.Assert(!list.Any(pair => IsUnity500AlphaOrBeta(pair.Key)), "Unity 5.0.0 beta versions were not removed from the TPK file.");
+		}
 	}
 
 	private static Dictionary<UnityVersion, UnityVersion> MakeVersionRedirectDictionary(List<UnityVersion> list)

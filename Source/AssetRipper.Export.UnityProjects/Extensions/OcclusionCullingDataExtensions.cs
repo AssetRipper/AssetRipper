@@ -125,7 +125,7 @@ internal static class OcclusionCullingDataExtensions
 			occlusionCullingData.StaticRenderers[scene.IndexRenderers + i].SetObjectID(container, renderer);
 		}
 
-		PPtrAccessList<PPtr_OcclusionPortal_5_5, IOcclusionPortal> portals = cullingSetting.PortalsP;
+		PPtrAccessList<PPtr_OcclusionPortal_5_5_0_b6, IOcclusionPortal> portals = cullingSetting.PortalsP;
 		for (int i = 0; i < portals.Count; i++)
 		{
 			IOcclusionPortal? portal = portals[i];
