@@ -120,7 +120,7 @@ public sealed class AudioMixerProcessor : IAssetProcessor
 			effect.MainAsset = mixer;
 		}
 
-		Utf8String[] pluginEffectNames = ParseNameBuffer(constants.PluginEffectNameBuffer);
+		IReadOnlyList<Utf8String> pluginEffectNames = ParseNameBuffer(constants.PluginEffectNameBuffer);
 		int pluginEffectIndex = 0;
 		for (int i = 0; i < constants.Effects.Count; i++)
 		{
@@ -269,40 +269,35 @@ public sealed class AudioMixerProcessor : IAssetProcessor
 		mixer.TargetSnapshotP = mixer.StartSnapshotP;
 	}
 
-	private static Utf8String[] ParseNameBuffer(ReadOnlySpan<byte> buffer)
+	private static IReadOnlyList<Utf8String> ParseNameBuffer(ReadOnlySpan<byte> buffer)
 	{
-		Utf8String[] names = new Utf8String[CountStrings(buffer)];
-		int index = 0;
-		int offset = 0;
-		while (buffer[offset] != 0)
+		// Format:
+		// 1. Null-terminated UTF-8 strings, concatenated together.
+		// 2. There is an additional null terminator at the end of the buffer.
+		if (buffer.IsEmpty)
 		{
-			int start = offset;
-			while (buffer[++offset] != 0) { }
-
-			names[index] = new Utf8String(buffer[start..offset]);
-
-			index++;
-			offset++;
+			return [];
 		}
-
-		return names;
-
-		static int CountStrings(ReadOnlySpan<byte> buffer)
+		if (buffer[^1] != 0)
 		{
-			int count = 0;
-			for (int i = 0; i < buffer.Length; i++)
-			{
-				if (buffer[i] == 0)
-				{
-					count++;
-				}
-			}
-			if (buffer[^1] != 0)
-			{
-				count++;
-			}
-			return count;
+			throw new InvalidOperationException("Name buffer is not null-terminated.");
 		}
+		buffer = buffer[..^1]; // Remove the buffer null terminator
+		if (buffer.IsEmpty)
+		{
+			return [];
+		}
+		if (buffer[^1] != 0)
+		{
+			throw new InvalidOperationException("Final string is not null-terminated.");
+		}
+		buffer = buffer[..^1]; // Remove the final string null terminator
+		List<Utf8String> names = [];
+		foreach (Range split in buffer.Split((byte)0))
+		{
+			names.Add(new Utf8String(buffer[split]));
+		}
+		return names.AsReadOnly();
 	}
 
 	private static void SetValue<T>(AssetDictionary<GUID, T> dictionary, GUID key, T value) where T : struct
