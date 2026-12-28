@@ -152,5 +152,6 @@
     "asset_tab_font": "Yazı Tipi",
     "asset_tab_hex": "Hex",
     "asset_tab_model": "Model",
-    "all": "Hepsi"
+    "all": "Hepsi",
+    "export_texture_placeholders": "Doku yer tutucularını dışa aktar"
 }

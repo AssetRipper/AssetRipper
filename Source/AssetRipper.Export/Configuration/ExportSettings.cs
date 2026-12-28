@@ -60,6 +60,12 @@ public sealed record class ExportSettings
 
 	public string? LanguageCode { get; set; }
 
+	/// <summary>
+	/// If true, textures without image data (for example TMP dynamic font atlases) are exported as a
+	/// placeholder PNG so that references to them remain valid.
+	/// </summary>
+	public bool ExportTexturePlaceholders { get; set; } = true;
+
 	public void Log()
 	{
 		Logger.Info(LogCategory.General, $"{nameof(AudioExportFormat)}: {AudioExportFormat}");
@@ -72,5 +78,6 @@ public sealed record class ExportSettings
 		Logger.Info(LogCategory.General, $"{nameof(TextExportMode)}: {TextExportMode}");
 		Logger.Info(LogCategory.General, $"{nameof(ExportUnreadableAssets)}: {ExportUnreadableAssets}");
 		Logger.Info(LogCategory.General, $"{nameof(PreferOriginalTextureExtension)}: {PreferOriginalTextureExtension}");
+		Logger.Info(LogCategory.General, $"{nameof(ExportTexturePlaceholders)}: {ExportTexturePlaceholders}");
 	}
 }
