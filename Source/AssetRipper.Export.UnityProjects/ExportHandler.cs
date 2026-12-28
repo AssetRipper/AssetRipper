@@ -1,5 +1,6 @@
 ﻿using AssetRipper.Assets.Bundles;
 using AssetRipper.Export.Configuration;
+using AssetRipper.Export.UnityProjects.Diagnostics;
 using AssetRipper.Export.UnityProjects.PathIdMapping;
 using AssetRipper.Export.UnityProjects.Project;
 using AssetRipper.Export.UnityProjects.Scripts;
@@ -136,6 +137,8 @@ public class ExportHandler
 		yield return new ProjectVersionPostExporter();
 		yield return new PackageManifestPostExporter();
 		yield return new StreamingAssetsPostExporter();
+		yield return new MissingTypeTreeReportPostExporter();
+		yield return new TypeTreeConfidenceReportPostExporter();
 		yield return new DllPostExporter();
 		yield return new PathIdMapExporter();
 	}
