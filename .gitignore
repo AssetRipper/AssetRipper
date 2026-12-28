@@ -13,3 +13,4 @@ bin
 launchSettings.json
 .DS_Store
 TestResults/
+dist/

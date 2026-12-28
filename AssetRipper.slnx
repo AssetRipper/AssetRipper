@@ -82,6 +82,8 @@
   <Project Path="Source/AssetRipper.IO.Files.SourceGenerator/AssetRipper.IO.Files.SourceGenerator.csproj" />
   <Project Path="Source/AssetRipper.IO.Files.Tests/AssetRipper.IO.Files.Tests.csproj" />
   <Project Path="Source/AssetRipper.IO.Files/AssetRipper.IO.Files.csproj" />
+  <Project Path="Source/AssetRipper.MCP.Tests/AssetRipper.MCP.Tests.csproj" />
+  <Project Path="Source/AssetRipper.MCP/AssetRipper.MCP.csproj" />
   <Project Path="Source/AssetRipper.Numerics.Tests/AssetRipper.Numerics.Tests.csproj" />
   <Project Path="Source/AssetRipper.Numerics/AssetRipper.Numerics.csproj" />
   <Project Path="Source/AssetRipper.Processing.SourceGenerator/AssetRipper.Processing.SourceGenerator.csproj" />
