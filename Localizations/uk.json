@@ -270,5 +270,6 @@
     "warning_this_directory_is_not_empty_all_content_will_be_deleted": "Увага: ця тека не порожня. Увесь вміст буде видалено.",
     "welcome": "Ласкаво просимо",
     "width": "Ширина",
-    "yaml": "Yaml"
+    "yaml": "Yaml",
+    "fail_on_missing_references": "Помилка за відсутності посилань"
 }

@@ -242,5 +242,6 @@
     "create_subfolder": "Crear subcarpeta",
     "scripts_use_fully_qualified_type_names": "Los scripts usan un tipo de nombre enteramente cualificado",
     "select_files": "Seleccionar archivos",
-    "select_folders": "Seleccionar carpetas"
+    "select_folders": "Seleccionar carpetas",
+    "fail_on_missing_references": "Fallar si faltan referencias"
 }

@@ -274,5 +274,6 @@
     "previous": "Poprzednia",
     "results": "Wyniki",
     "search": "Szukaj",
-    "search_placeholder": "Wprowadź nazwę zasobu lub klasy..."
+    "search_placeholder": "Wprowadź nazwę zasobu lub klasy...",
+    "fail_on_missing_references": "Błąd przy brakujących odwołaniach"
 }

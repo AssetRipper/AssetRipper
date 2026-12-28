@@ -98,6 +98,7 @@
     "export_primary_content": "Export Primary Content",
     "export_unity_project": "Export Unity Project",
     "export_unreadable_assets": "Export Unreadable Assets",
+    "fail_on_missing_references": "Fail on Missing References",
     "failed_files": "Failed Files",
     "file_id": "File ID",
     "filter": "Filter",

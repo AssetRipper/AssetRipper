@@ -153,5 +153,6 @@
     "asset_tab_video": "影檔",
     "asset_tab_information": "資訊",
     "asset_tab_model": "模型",
-    "all": "全部"
+    "all": "全部",
+    "fail_on_missing_references": "缺少參照時失敗"
 }
