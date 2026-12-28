@@ -6,7 +6,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Fmod5Sharp" Version="3.1.0" />
+		<PackageReference Include="Fmod5Sharp" Version="4.0.0" />
 		<PackageReference Include="NAudio.Core" Version="3.1.0" />
 		<PackageReference Include="NAudio.Vorbis" Version="3.0.0" />
 	</ItemGroup>
