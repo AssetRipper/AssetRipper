@@ -181,6 +181,8 @@
     "previous": "Previous",
     "privacy": "Privacy",
     "publicize_assemblies": "Publicize Assemblies",
+    "reference_project_path": "Reference Folder (optional)",
+    "reference_project_path_hint": "Assets with the same path as in the reference folder reuse that folder's .meta GUID. Leave empty to generate new GUIDs.",
     "remove": "Remove",
     "remove_nullable_attributes": "Remove Nullable Attributes",
     "replace": "Replace",

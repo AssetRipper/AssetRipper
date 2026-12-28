@@ -35,6 +35,36 @@ public class SceneDefinitionTests
 	}
 
 	[Test]
+	public async Task FromName_ProducesStableGuid()
+	{
+		UnityGuid first = SceneDefinition.FromName("testScene").GUID;
+		UnityGuid second = SceneDefinition.FromName("testScene").GUID;
+		UnityGuid other = SceneDefinition.FromName("otherScene").GUID;
+
+		await Assert.That(first).IsEqualTo(second);
+		await Assert.That(first).IsNotEqualTo(other);
+	}
+
+	[Test]
+	public async Task FromPath_ProducesStableGuid()
+	{
+		UnityGuid first = SceneDefinition.FromPath("Assets/Scenes/testScene").GUID;
+		UnityGuid second = SceneDefinition.FromPath("Assets/Scenes/testScene").GUID;
+		UnityGuid other = SceneDefinition.FromPath("Assets/Scenes/otherScene").GUID;
+
+		await Assert.That(first).IsEqualTo(second);
+		await Assert.That(first).IsNotEqualTo(other);
+	}
+
+	[Test]
+	public async Task ExplicitGuidIsNotOverridden()
+	{
+		UnityGuid guid = UnityGuid.Parse("0123456789abcdef0123456789abcdef");
+		SceneDefinition sceneDefinition = SceneDefinition.FromPath("Assets/Scenes/testScene", guid);
+		await Assert.That(sceneDefinition.GUID).IsEqualTo(guid);
+	}
+
+	[Test]
 	public async Task AddCollection_AddsCollectionToSceneDefinition()
 	{
 		SceneDefinition sceneDefinition = SceneDefinition.FromName("testScene");

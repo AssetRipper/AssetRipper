@@ -107,6 +107,8 @@ public class ExportHandler
 		BeforeExport(projectExporter);
 		projectExporter.DoFinalOverrides(Settings);
 		projectExporter.Export(gameData.GameBundle, Settings, fileSystem);
+		PathCasingRestorer.Restore(Settings, fileSystem);
+		GuidReconciler.Reconcile(Settings, fileSystem);
 
 		Logger.Info(LogCategory.Export, "Finished exporting assets");
 
@@ -138,6 +140,7 @@ public class ExportHandler
 		yield return new StreamingAssetsPostExporter();
 		yield return new DllPostExporter();
 		yield return new PathIdMapExporter();
+		yield return new GuidMapPostExporter();
 	}
 
 	public GameData LoadAndProcess(IReadOnlyList<string> paths, FileSystem fileSystem)

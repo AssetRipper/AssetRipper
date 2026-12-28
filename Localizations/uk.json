@@ -1,4 +1,6 @@
 {
+    "reference_project_path": "Папка-зразок (необов'язково)",
+    "reference_project_path_hint": "Ресурси з тим самим шляхом, що й у папці-зразку, повторно використовують GUID з її .meta. Залиште порожнім, щоб згенерувати нові GUID.",
     "all": "Усе",
     "an_error_occured_during_decompilation": "Сталася помилка під час декомпіляції.",
     "appreciation_message": "Дякуємо за підтримку AssetRipper!",

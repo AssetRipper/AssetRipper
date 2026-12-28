@@ -1,4 +1,6 @@
 {
+    "reference_project_path": "参考文件夹（可选）",
+    "reference_project_path_hint": "与参考文件夹中路径相同的资源会沿用该目录 .meta 中的 GUID；留空则全部重新生成。",
     "asset_tab_audio": "音频（Audio）",
     "asset_tab_audio_duration_unknown": "<未知>",
     "asset_tab_audio_pause": "暂停",
