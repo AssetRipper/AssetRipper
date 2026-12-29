@@ -132,14 +132,43 @@ public sealed class AudioMixerProcessor : IAssetProcessor
 
 			effect.EffectID.CopyValues(constants.EffectGUIDs[i]);
 
-			if (AudioEffectDefinitions.IsPluginEffect(effectConstant.Type))
+			if (effectConstant.Type is 1000)
 			{
-				effect.EffectName = pluginEffectNames[pluginEffectIndex++];
+				if (pluginEffectIndex >= pluginEffectNames.Count)
+				{
+					int pluginEffectCount = constants.Effects.Select(e => e.Type).Count(AudioEffectDefinitions.IsPluginEffect);
+					effect.EffectName = "Unknown";
+					Logger.Warning(LogCategory.Processing, $"Effect #{i} is a plugin effect, but the plugin effect name buffer does not contain enough names. Expected at least {pluginEffectCount} names, but only found {pluginEffectNames.Count}. The effect name will be set to \"Unknown\".");
+				}
+				else
+				{
+					effect.EffectName = pluginEffectNames[pluginEffectIndex];
+				}
+				pluginEffectIndex++;
+			}
+			else if (AudioEffectDefinitions.IsPluginEffect(effectConstant.Type))
+			{
+				// The only one I've seen (other than 1000) is 1002.
+				// This type might be represented by AssetRipper.SourceGenerated.NativeEnums.Fmod.FmodPlugintype
+				// Output = 1000
+				// Codec = 1001
+				// DSP = 1002
+				// But that's just a guess. FmodPlugintype starts at 0 and I added 1000.
+				effect.EffectName = "Unknown";
+				Logger.Warning(LogCategory.Processing, $"Effect #{i} has an unknown plugin effect type {effectConstant.Type}. The effect name will be set to \"Unknown\".");
 			}
 			else
 			{
-				string name = AudioEffectDefinitions.EffectTypeToName(effectConstant.Type) ?? "Unknown";
-				effect.EffectName = name;
+				string? name = AudioEffectDefinitions.EffectTypeToName(effectConstant.Type);
+				if (name is null)
+				{
+					effect.EffectName = "Unknown";
+					Logger.Warning(LogCategory.Processing, $"Effect #{i} has an unknown effect type {effectConstant.Type}. The effect name will be set to \"Unknown\".");
+				}
+				else
+				{
+					effect.EffectName = name;
+				}
 				if (name == "Attenuation")
 				{
 					groupsWithAttenuation.Add(group);
@@ -166,6 +195,11 @@ public sealed class AudioMixerProcessor : IAssetProcessor
 			}
 			effect.EnableWetMix = enableWetMix;
 			effect.Bypass = effectConstant.Bypass;
+		}
+
+		if (pluginEffectIndex < pluginEffectNames.Count)
+		{
+			Logger.Warning(LogCategory.Processing, $"The plugin effect name buffer contains {pluginEffectNames.Count} names, but only {pluginEffectIndex} were used. The remaining names will be ignored.");
 		}
 
 		// Append an Attenuation effect to a group if it has not yet got one,

@@ -39,6 +39,7 @@ public static class AudioEffectDefinitions
 			};
 		}
 
+		// FmodDspType has more values than the ones listed here. Maybe we're missing support for some of them?
 		return (FmodDspType)effectType switch
 		{
 			FmodDspType.Lowpass => "Lowpass",
