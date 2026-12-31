@@ -77,7 +77,7 @@ public sealed class OriginalPathProcessor : IAssetProcessor
 			string resourcePath = Path.Join(ResourceFullPath, kvp.Key.String);
 			if (asset.OriginalPath is null)
 			{
-				asset.OriginalPath = resourcePath;
+				SetResourcePath(asset, resourcePath);
 				UndoPathLowercasing(asset);
 				SetOverridePathIfShader(asset);
 			}
@@ -85,11 +85,19 @@ public sealed class OriginalPathProcessor : IAssetProcessor
 			{
 				// for paths like "Resources/inner/resources/extra/file" engine creates 2 resource entries
 				// "inner/resources/extra/file" and "extra/file"
-				asset.OriginalPath = resourcePath;
+				SetResourcePath(asset, resourcePath);
 				UndoPathLowercasing(asset);
 				SetOverridePathIfShader(asset);
 			}
 		}
+	}
+
+	private static void SetResourcePath(IUnityObjectBase asset, string resourcePath)
+	{
+		asset.OriginalDirectory = Path.GetDirectoryName(resourcePath);
+		// ResourceManager paths omit the original extension, even when the asset name contains periods.
+		asset.OriginalName = Path.GetFileName(resourcePath);
+		asset.OriginalExtension = null;
 	}
 
 	/// <summary>

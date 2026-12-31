@@ -1,6 +1,7 @@
 using AsmResolver.DotNet;
 using AssetRipper.Assets.Bundles;
 using AssetRipper.Assets.Collections;
+using AssetRipper.Assets.Generics;
 using AssetRipper.Export.Configuration;
 using AssetRipper.Export.PrimaryContent;
 using AssetRipper.Export.UnityProjects;
@@ -10,16 +11,40 @@ using AssetRipper.Import.Structure.Assembly.Managers;
 using AssetRipper.IO.Files;
 using AssetRipper.Primitives;
 using AssetRipper.Processing;
+using AssetRipper.Processing.Configuration;
+using AssetRipper.Processing.Scenes;
 using AssetRipper.Processing.ScriptableObject;
 using AssetRipper.SourceGenerated;
 using AssetRipper.SourceGenerated.Classes.ClassID_114;
 using AssetRipper.SourceGenerated.Classes.ClassID_115;
+using AssetRipper.SourceGenerated.Classes.ClassID_147;
+using AssetRipper.SourceGenerated.Classes.ClassID_49;
 using AssetRipper.SourceGenerated.Extensions;
+using AssetRipper.SourceGenerated.Subclasses.PPtr_Object;
 
 namespace AssetRipper.Export.Tests;
 
 internal class ExportTests
 {
+	[Test]
+	public async Task DottedResourceTextAssetIsExportedWithTextExtension()
+	{
+		ProcessedAssetCollection collection = AssetCreator.CreateCollection(UnityVersion.V_2022);
+		IResourceManager manager = collection.CreateResourceManager();
+		ITextAsset asset = collection.CreateTextAsset();
+		asset.Name = "Sample.creature";
+		asset.Script_C49 = "sample text";
+		AccessPairBase<Utf8String, IPPtr_Object> entry = manager.Container.AddNew();
+		entry.Key = "usctext/sample.creature";
+		entry.Value.SetAsset(collection, asset);
+		new OriginalPathProcessor(BundledAssetsExportMode.DirectExport).Process(CreateGameData(collection));
+
+		VirtualFileSystem fileSystem = Export(collection);
+
+		await Assert.That(fileSystem.File.Exists("/output/ExportedProject/Assets/Resources/usctext/Sample.creature.txt")).IsTrue();
+		await Assert.That(fileSystem.File.Exists("/output/ExportedProject/Assets/Resources/usctext/Sample.creature.creature")).IsFalse();
+	}
+
 	[Test]
 	public async Task NamedScriptableObjectIsExported()
 	{
