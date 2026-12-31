@@ -164,6 +164,10 @@ public sealed class GameAssetFactory : AssetFactoryBase
 				{
 					// PlayerSettings has 4 extra bytes starting sometime during Unity 6.
 					// It is assumed, but not confirmed that these 4 bytes are at the end of the asset data.
+					if (HasKnownPlayerSettingsTail(asset, version, assetData, reader.Position))
+					{
+						Logger.Info(LogCategory.Import, "Recovered PlayerSettings from the Unity 6000.3.17f1 player with four unrecognized trailing bytes.");
+					}
 					reader.ReadInt32();
 					error = null;
 				}
@@ -194,6 +198,20 @@ public sealed class GameAssetFactory : AssetFactoryBase
 			}
 			return true;
 		}
+	}
+
+	private static bool HasKnownPlayerSettingsTail(IUnityObjectBase asset, UnityVersion version, ReadOnlySpan<byte> assetData, int position)
+	{
+		// This player payload differs from the archived Release type tree. Keep the decoded fields
+		// for the observed payload shape while the meaning of its remaining bytes is unknown.
+		return asset is TypeTreeObject { IsPlayerSettings: true }
+			&& asset.Collection.Name == "globalgamemanagers"
+			&& asset.Collection.Platform == BuildTarget.StandaloneWin64Player
+			&& asset.Collection.Flags.IsRelease()
+			&& version == new UnityVersion(6000, 3, 17, UnityVersionType.Final, 1)
+			&& position == 816
+			&& assetData.Length == 820
+			&& assetData[position..] is [3, 0, 0, 0];
 	}
 
 	private static IUnityObjectBase? CreateAsset(AssetInfo assetInfo, UnityVersion version)
