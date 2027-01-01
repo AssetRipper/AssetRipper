@@ -94,5 +94,6 @@
     "text_asset_format_parse_description": "Esporta come file di testo non formattato, ma cerca di ipotizzare l'estensione corretta del file (ad esempio, i file JSON hanno l'estensione .json).",
     "text_asset_format_text": "Testo non formattato",
     "text_asset_format_text_description": "Esporta come file di testo non formattato (\".txt\").",
-    "welcome_title": "Benvenuto in AssetRipper"
+    "welcome_title": "Benvenuto in AssetRipper",
+    "fail_on_missing_references": "Non riuscire se mancano riferimenti"
 }

@@ -268,5 +268,6 @@
     "all": "全部",
     "enter_search_query": "输入关键词搜索资源。",
     "next": "下一个",
-    "no_results_found": "未找到结果。"
+    "no_results_found": "未找到结果。",
+    "fail_on_missing_references": "存在缺失引用时导出失败"
 }

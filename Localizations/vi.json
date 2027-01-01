@@ -268,5 +268,6 @@
   "warning_this_directory_is_not_empty_all_content_will_be_deleted": "Cảnh báo: thư mục này không trống. Toàn bộ nội dung sẽ bị xóa.",
   "welcome": "Chào Mừng",
   "width": "Width",
-  "yaml": "Yaml"
+  "yaml": "Yaml",
+  "fail_on_missing_references": "Thất bại khi thiếu tham chiếu"
 }

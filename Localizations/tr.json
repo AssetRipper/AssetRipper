@@ -152,5 +152,6 @@
     "asset_tab_font": "Yazı Tipi",
     "asset_tab_hex": "Hex",
     "asset_tab_model": "Model",
-    "all": "Hepsi"
+    "all": "Hepsi",
+    "fail_on_missing_references": "Eksik başvurularda başarısız ol"
 }
