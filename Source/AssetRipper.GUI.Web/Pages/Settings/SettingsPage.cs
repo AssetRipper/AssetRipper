@@ -182,6 +182,14 @@ public sealed partial class SettingsPage : DefaultPage
 							{
 								using (new Div(writer).WithClass("col").End())
 								{
+									WriteCheckBoxForExportTexturePlaceholders(writer, Localization.ExportTexturePlaceholders);
+								}
+							}
+
+							using (new Div(writer).WithClass("row").End())
+							{
+								using (new Div(writer).WithClass("col").End())
+								{
 								}
 								using (new Div(writer).WithClass("col").End())
 								{

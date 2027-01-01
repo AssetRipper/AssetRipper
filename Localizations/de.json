@@ -153,5 +153,6 @@
     "assembly_name": "Assembly Name",
     "asset_bundle_name": "Asset Bundle Name",
     "asset_tab_development": "Entwicklung",
-    "asset_tab_information": "Informationen"
+    "asset_tab_information": "Informationen",
+    "export_texture_placeholders": "Textur-Platzhalter exportieren"
 }

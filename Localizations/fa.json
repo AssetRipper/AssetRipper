@@ -67,5 +67,6 @@
     "experimental": "تجربی",
     "export_complete": "صدور کامل شد!",
     "export_preparing": "آماده‌سازی برای صدور...\nاین فرآیند ممکن است کمی طول بکشد.",
-    "audio_format_yaml": "یامل"
+    "audio_format_yaml": "یامل",
+    "export_texture_placeholders": "خروجی گرفتن از جای‌نگهدارهای بافت"
 }

@@ -96,6 +96,7 @@
     "export_in_progress_no_file_count_yet": "Exporting Asset Files\n0.0%\n?/?",
     "export_preparing": "Preparing for Export...\nThis might take a minute.",
     "export_primary_content": "Export Primary Content",
+    "export_texture_placeholders": "Export Texture Placeholders",
     "export_unity_project": "Export Unity Project",
     "export_unreadable_assets": "Export Unreadable Assets",
     "failed_files": "Failed Files",

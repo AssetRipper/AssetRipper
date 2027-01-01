@@ -207,5 +207,6 @@
     "bundles": "Пакеты",
     "class_name": "Имя Класса",
     "data": "Данные",
-    "asset_tab_video": "Видео"
+    "asset_tab_video": "Видео",
+    "export_texture_placeholders": "Экспортировать заглушки текстур"
 }

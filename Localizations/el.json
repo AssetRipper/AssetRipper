@@ -133,5 +133,6 @@
     "game_object": "Αντικείμενο Παιχνιδιού (GameObject)",
     "namespace": "Namespace",
     "export_unity_project": "Εξαγωγή Unity Project",
-    "export_primary_content": "Εξαγωγή Πρωτεύοντος Περιεχομένου"
+    "export_primary_content": "Εξαγωγή Πρωτεύοντος Περιεχομένου",
+    "export_texture_placeholders": "Εξαγωγή εικονικών υφών"
 }

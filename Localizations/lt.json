@@ -270,5 +270,6 @@
   "warning_this_directory_is_not_empty_all_content_will_be_deleted": "Įspėjimas: šis aplankas nėra tuščias. Visas jo turinys bus ištrintas.",
   "welcome": "Sveiki atvykę",
   "width": "Plotis",
-  "yaml": "Yaml"
+  "yaml": "Yaml",
+  "export_texture_placeholders": "Eksportuoti tekstūros pakaitus"
 }
